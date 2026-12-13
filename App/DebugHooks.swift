@@ -44,6 +44,8 @@ enum DebugHooks {
     /// `SLATE_DEMO_TAB` = index of the tab to select.
     private static func runDemo(_ workspace: Workspace) {
         if environment["SLATE_DEMO_SCENE"] == "start" { return runStartDemo(workspace) }
+        if environment["SLATE_DEMO_SCENE"] == "promo" { Task { await PromoScript(workspace: workspace).run() }; return }
+        if environment["SLATE_DEMO_SCENE"] == "restore" { return PromoScript.placeWindow() }
         if workspace.documents.count <= 1 {
             for text in DemoContent.tabs { workspace.newTab(text: text) }
         }
@@ -83,7 +85,7 @@ enum DebugHooks {
         }
     }
 
-    private static func openSettings() {
+    static func openSettings() {
         guard let menu = NSApp.mainMenu?.items.first?.submenu,
               let index = menu.items.firstIndex(where: { $0.keyEquivalent == "," })
         else { return }
@@ -112,6 +114,144 @@ enum DebugHooks {
                 NSLog("DEBUGSTEP hidden")
             }
         }
+    }
+}
+
+/// `SLATE_DEMO_SCENE=promo` plays a scripted tour for the promo video: start page, typing, tabs,
+/// tabs on top, find, command palette, a large file and appearance. Each step logs
+/// `PROMO <name> <unix time>` so the recording can be cut against it.
+@MainActor
+struct PromoScript {
+    let workspace: Workspace
+    private var folder: URL { FileManager.default.temporaryDirectory.appending(path: "Notes") }
+
+    static func placeWindow() {
+        NSApp.activate()
+        guard let window = NSApp.windows.first(where: { $0.identifier?.rawValue == "main" }),
+              let screen = window.screen ?? NSScreen.main else { return }
+        let size = NSSize(width: 1280, height: 800)
+        let frame = screen.visibleFrame
+        window.setFrame(NSRect(x: frame.midX - size.width / 2, y: frame.midY - size.height / 2,
+                               width: size.width, height: size.height), display: true)
+    }
+
+    private func mark(_ name: String) {
+        FileHandle.standardError.write("PROMO \(name) \(Date().timeIntervalSince1970)\n".data(using: .utf8)!)
+    }
+
+    private func wait(_ seconds: Double) async { try? await Task.sleep(for: .seconds(seconds)) }
+
+    private func type(_ text: String, perSecond: Double = 22) async {
+        guard let textView = workspace.selectedEditor?.textView else { return }
+        textView.window?.makeFirstResponder(textView)
+        for character in text {
+            textView.insertText(String(character), replacementRange: textView.selectedRange())
+            await wait(character == "\n" ? 0.22 : 1 / perSecond)
+        }
+    }
+
+    private func scroll(to fraction: Double, over seconds: Double) async {
+        guard let scrollView = workspace.selectedEditor?.scrollView,
+              let documentView = scrollView.documentView else { return }
+        let clip = scrollView.contentView
+        let start = clip.bounds.origin.y
+        let end = (documentView.frame.height - clip.bounds.height) * fraction
+        let steps = Int(seconds * 60)
+        for step in 1...steps {
+            let t = Double(step) / Double(steps)
+            let eased = t < 0.5 ? 4 * t * t * t : 1 - pow(-2 * t + 2, 3) / 2
+            clip.setBoundsOrigin(NSPoint(x: 0, y: start + (end - start) * eased))
+            scrollView.reflectScrolledClipView(clip)
+            await wait(1 / 60)
+        }
+    }
+
+    func run() async {
+        Document.debugPathAliases = [(folder.path, Document.realHomeForDebug + "/Documents/Notes")]
+        Self.placeWindow()
+        NSApp.activate()
+        let names = ["todo.md", "deploy.sh", "notes.txt", "ideas.md"]
+        workspace.open(names.reversed().map { folder.appending(path: $0) })
+        await wait(1)
+        for document in workspace.documents { workspace.close(document) }
+        await wait(3)
+
+        mark("start")
+        await wait(3.5)
+
+        mark("newTab")
+        workspace.newTab()
+        await wait(0.8)
+        mark("typing")
+        await type("Weekend trip\n\n- Book the train to Pune\n- Pack the camera and charger\n- Call Priya about dinner\n")
+        await wait(1.2)
+
+        mark("tabs")
+        for text in DemoContent.tabs {
+            workspace.newTab(text: text)
+            await wait(0.35)
+        }
+        await wait(0.6)
+        for index in [0, 2, 4, 1] {
+            workspace.selectTab(at: index)
+            await wait(0.7)
+        }
+
+        mark("topTabs")
+        workspace.settings.tabsOnTop = true
+        await wait(1.2)
+        for index in [3, 5, 0] {
+            workspace.selectTab(at: index)
+            await wait(0.8)
+        }
+        workspace.settings.tabsOnTop = false
+        await wait(1.2)
+
+        mark("find")
+        workspace.selectTab(at: 4)
+        await wait(0.6)
+        workspace.showFind(replace: false)
+        await wait(0.5)
+        for count in 1...5 {
+            workspace.find.query = String("ERROR".prefix(count))
+            await wait(0.12)
+        }
+        await wait(0.8)
+        for _ in 0..<3 {
+            workspace.find.next()
+            await wait(0.7)
+        }
+        workspace.find.hide()
+        await wait(0.8)
+
+        mark("palette")
+        workspace.showPalette(.commands)
+        await wait(2.6)
+        workspace.dismissPalette()
+        await wait(0.6)
+
+        mark("largeOpen")
+        workspace.open([folder.appending(path: "server-2026-12.log")])
+        while workspace.selected?.displayName != "server-2026-12.log" || workspace.selected?.isLoading != false {
+            await wait(0.02)
+        }
+        mark("largeLoaded")
+        await wait(0.8)
+        await scroll(to: 0.35, over: 1.6)
+        await wait(0.3)
+        await scroll(to: 0.9, over: 1.4)
+        await wait(0.8)
+
+        mark("appearance")
+        workspace.selectTab(at: 0)
+        await wait(0.6)
+        workspace.settings.appearance = workspace.settings.appearance == .dark ? .light : .dark
+        await wait(1.8)
+        workspace.settings.appearance = workspace.settings.appearance == .dark ? .light : .dark
+        await wait(1.5)
+
+        workspace.flushSessionNow()
+        mark("end")
     }
 }
 

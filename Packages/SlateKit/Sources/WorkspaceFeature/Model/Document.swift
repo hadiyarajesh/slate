@@ -92,7 +92,20 @@ public final class Document: Identifiable {
         return NSHomeDirectory()
     }()
 
+    #if DEBUG
+    /// Debug-only path prefixes to show differently, so demo recordings show tidy paths instead of
+    /// the sandbox container.
+    public static var debugPathAliases: [(from: String, to: String)] = []
+    public static var realHomeForDebug: String { realHome }
+    #endif
+
     static func abbreviate(_ path: String) -> String {
-        path.hasPrefix(realHome) ? "~" + path.dropFirst(realHome.count) : path
+        var path = path
+        #if DEBUG
+        for alias in debugPathAliases where path.hasPrefix(alias.from) {
+            path = alias.to + path.dropFirst(alias.from.count)
+        }
+        #endif
+        return path.hasPrefix(realHome) ? "~" + path.dropFirst(realHome.count) : path
     }
 }

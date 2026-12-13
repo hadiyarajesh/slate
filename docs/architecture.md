@@ -127,6 +127,11 @@ See `App/DebugHooks.swift`.
   `SLATE_DEMO_TABS=top` for tabs along the top, `SLATE_DEMO_TAB=<index>` to select a tab, and
   `SLATE_DEMO_SCENE` to find, palette, switcher or settings. The README screenshots use this mode
   with `SLATE_DEMO_APPEARANCE` set to light and dark.
+- `SLATE_DEMO_SCENE=start` shows the start page with recent files. `promo` plays the scripted tour
+  used for the promo video and logs `PROMO <step> <time>` to stderr so the recording can be cut
+  against it; `restore` only relaunches into the saved demo tabs. Both bring the demo window to the
+  front, so run them only when nobody is using the Mac. In debug builds,
+  `Document.debugPathAliases` shows sandbox paths as tidy ones in recordings.
 
 ## Releasing
 
