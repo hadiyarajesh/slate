@@ -52,4 +52,4 @@ You only need XcodeGen when you add or remove files. Run `xcodegen generate` aft
 
 ## License
 
-Copyright © 2027 Rajesh Hadiya. All rights reserved.
+Slate is available under the [MIT License](LICENSE).
