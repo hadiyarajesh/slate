@@ -184,7 +184,7 @@ struct PromoScript {
         workspace.newTab()
         await wait(0.8)
         mark("typing")
-        await type("Weekend trip\n\n- Book the train to Pune\n- Pack the camera and charger\n- Call Priya about dinner\n")
+        await type("Weekend trip\n\n- Book the train to Pune\n- Pack the camera and charger\n- Check the weather for Sunday\n")
         await wait(1.2)
 
         mark("tabs")
@@ -288,19 +288,19 @@ private enum DemoContent {
         swift build && swift test --parallel
         """,
         """
-        Design review, 12 December
+        API response, GET /v1/orders/1042
 
-        Attendees: Priya, Marco, Aiko, Sam
-
-        Decisions
-        1. Keep the sidebar for tabs; offer tabs on top as a setting.
-        2. Find shows every match; the current one gets an outline.
-        3. Settings stay on one page.
-
-        Follow-ups
-        - Priya: final icon exports
-        - Marco: large-file performance pass
-        - Sam: write the onboarding copy
+        {
+          "id": 1042,
+          "status": "shipped",
+          "customer": { "name": "Aiko Tanaka", "plan": "pro" },
+          "items": [
+            { "sku": "KB-75", "name": "Mechanical keyboard", "qty": 1, "price": 129.0 },
+            { "sku": "MS-02", "name": "Wireless mouse", "qty": 2, "price": 39.5 }
+          ],
+          "total": 208.0,
+          "shippedAt": "2026-12-12T16:40:00Z"
+        }
         """,
         """
         Server log, 13 December
@@ -319,12 +319,27 @@ private enum DemoContent {
         09:53:10 INFO  Freed 12.4 GB
         """,
         """
-        Ideas for the weekend
+        -- Pro users who signed up this month
 
-        Try the new ramen place near the station
-        Finish the second half of the book
-        Long ride along the river if it doesn't rain
-        Call Mom on Sunday
+        SELECT id, email, plan, created_at
+        FROM users
+        WHERE plan = 'pro'
+          AND created_at >= date_trunc('month', now())
+        ORDER BY created_at DESC
+        LIMIT 50;
+        """,
+        """
+        nginx.conf draft
+
+        server {
+            listen 443 ssl;
+            server_name api.example.com;
+
+            location / {
+                proxy_pass http://127.0.0.1:8080;
+                proxy_set_header Host $host;
+            }
+        }
         """,
     ]
 }
