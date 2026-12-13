@@ -1,3 +1,5 @@
+import AppKit
+import SessionStore
 import FindFeature
 import PaletteFeature
 import SwiftUI
@@ -89,7 +91,7 @@ struct EditorArea: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if workspace.settings.tabsOnTop {
+            if workspace.settings.tabsOnTop && !workspace.documents.isEmpty {
                 TabStrip(workspace: workspace)
             }
             ZStack(alignment: .topTrailing) {
@@ -125,26 +127,152 @@ struct EditorArea: View {
     }
 }
 
+/// Start page shown when no tabs are open: the app, the main actions with their shortcuts, and
+/// recently opened files.
 struct EmptyWorkspaceView: View {
     let workspace: Workspace
 
+    private var recentFiles: [RecentFile] { Array(workspace.recentFiles.prefix(5)) }
+
     var body: some View {
-        ContentUnavailableView {
-            Label(Strings.Tabs.emptyTitle, systemImage: "doc.text")
-        } description: {
-            Text(Strings.Tabs.emptyMessage)
-        } actions: {
-            Button(Strings.Command.newTab) { workspace.newTab() }
-                .buttonStyle(.glassProminent)
-                .keyboardShortcut(.defaultAction)
-            Button(Strings.Command.open) { workspace.showOpenPanel() }
-                .buttonStyle(.glass)
-            if workspace.canReopenClosedTab {
-                Button(Strings.Command.reopenClosedTab) { workspace.showClosedTabs() }
-                    .buttonStyle(.link)
+        ScrollView {
+            VStack(spacing: 28) {
+                VStack(spacing: 10) {
+                    Image(nsImage: NSApp.applicationIconImage)
+                        .resizable()
+                        .frame(width: 88, height: 88)
+                    Text(AppInfo.name)
+                        .font(.system(size: 26, weight: .semibold))
+                    Text(Strings.Tabs.emptyMessage)
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                }
+
+                StartSection {
+                    StartRow(systemImage: "square.and.pencil", title: Strings.Command.newTab,
+                             shortcut: Shortcuts.newTab.display) { workspace.newTab() }
+                    StartRow(systemImage: "folder", title: Strings.Command.open,
+                             shortcut: Shortcuts.open.display) { workspace.showOpenPanel() }
+                    if workspace.canReopenClosedTab {
+                        StartRow(systemImage: "arrow.uturn.backward", title: Strings.Command.reopenClosedTab,
+                                 shortcut: Shortcuts.reopenClosedTab.display) { workspace.showClosedTabs() }
+                    }
+                }
+
+                if !recentFiles.isEmpty {
+                    StartSection(title: Strings.Tabs.recentFiles) {
+                        ForEach(recentFiles, id: \.path) { recent in
+                            let url = URL(fileURLWithPath: recent.path)
+                            StartRow(fileIcon: url, title: url.lastPathComponent,
+                                     detail: Document.abbreviate(url.deletingLastPathComponent().path)) {
+                                workspace.openRecent(recent)
+                            }
+                        }
+                    }
+                }
             }
+            .frame(width: 380)
+            .padding(.vertical, 48)
+            .frame(maxWidth: .infinity, minHeight: 0)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .scrollBounceBehavior(.basedOnSize)
+        .defaultScrollAnchor(.center)
+    }
+}
+
+private struct StartSection<Content: View>: View {
+    var title: String?
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let title {
+                Text(title)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.leading, 12)
+            }
+            VStack(spacing: 2) { content }
+                .padding(6)
+                .background(Theme.startCardFill, in: .rect(cornerRadius: 14))
+                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.startCardStroke))
+        }
+    }
+}
+
+private struct StartRow: View {
+    private enum Icon { case symbol(String), file(URL) }
+
+    private let icon: Icon
+    private let title: String
+    private let detail: String?
+    private let shortcut: String?
+    private let action: () -> Void
+    @State private var isHovering = false
+
+    init(systemImage: String, title: String, shortcut: String, action: @escaping () -> Void) {
+        icon = .symbol(systemImage)
+        self.title = title
+        detail = nil
+        self.shortcut = shortcut
+        self.action = action
+    }
+
+    init(fileIcon url: URL, title: String, detail: String, action: @escaping () -> Void) {
+        icon = .file(url)
+        self.title = title
+        self.detail = detail
+        shortcut = nil
+        self.action = action
+    }
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                iconView.frame(width: 28, height: 28)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title)
+                        .font(.system(size: 13.5))
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    if let detail {
+                        Text(detail)
+                            .font(.system(size: 11.5))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .truncationMode(.head)
+                    }
+                }
+                Spacer(minLength: 12)
+                if let shortcut {
+                    Text(shortcut)
+                        .font(.system(size: 12))
+                        .foregroundStyle(.tertiary)
+                }
+            }
+            .padding(.horizontal, 8)
+            .frame(height: detail == nil ? 38 : 44)
+            .background(isHovering ? Theme.startRowHoverFill : .clear, in: .rect(cornerRadius: 9))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovering = $0 }
+    }
+
+    @ViewBuilder
+    private var iconView: some View {
+        switch icon {
+        case .symbol(let name):
+            Image(systemName: name)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(Color.accentColor)
+                .frame(width: 28, height: 28)
+                .background(Color.accentColor.opacity(0.14), in: .rect(cornerRadius: 7))
+        case .file(let url):
+            Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
+                .resizable()
+                .frame(width: 26, height: 26)
+        }
     }
 }
 

@@ -26,6 +26,9 @@ public enum Theme {
     public static let sidebarSelectedFill = Color.primary.opacity(0.11)
     public static let sidebarHoverFill = Color.primary.opacity(0.05)
     public static let unsavedDot = Color.accentColor
+    public static let startCardFill = Color.primary.opacity(0.04)
+    public static let startCardStroke = Color.primary.opacity(0.08)
+    public static let startRowHoverFill = Color.primary.opacity(0.07)
     public static let statusPickerHoverFill = Color.secondary.opacity(0.14)
 
     public static func sidebarBadgeText(isSavedFile: Bool) -> Color {

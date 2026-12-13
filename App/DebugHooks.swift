@@ -40,9 +40,10 @@ enum DebugHooks {
 
     // MARK: Demo scenes
 
-    /// `SLATE_DEMO_SCENE` = editor (default), find, palette, switcher or settings.
+    /// `SLATE_DEMO_SCENE` = editor (default), find, palette, switcher, settings or start.
     /// `SLATE_DEMO_TAB` = index of the tab to select.
     private static func runDemo(_ workspace: Workspace) {
+        if environment["SLATE_DEMO_SCENE"] == "start" { return runStartDemo(workspace) }
         if workspace.documents.count <= 1 {
             for text in DemoContent.tabs { workspace.newTab(text: text) }
         }
@@ -61,6 +62,23 @@ enum DebugHooks {
             case "settings": openSettings()
             default: break
             }
+            NSLog("DEBUGSTEP scene ready")
+        }
+    }
+
+    /// Start page: opens a few sample files so they show as recent, then closes every tab.
+    private static func runStartDemo(_ workspace: Workspace) {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "Notes")
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let urls = ["todo.md", "deploy.sh", "server.log", "ideas.txt"].map { name in
+            let url = folder.appending(path: name)
+            try? "\(name)\n".write(to: url, atomically: true, encoding: .utf8)
+            return url
+        }
+        workspace.open(urls.reversed())
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            for document in workspace.documents { workspace.close(document) }
             NSLog("DEBUGSTEP scene ready")
         }
     }

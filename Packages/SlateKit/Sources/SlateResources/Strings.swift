@@ -76,6 +76,7 @@ public enum Strings {
             String(localized: "tabs.locationEdited", defaultValue: "\(location) · Edited", bundle: .module, comment: "Window subtitle for a file with unsaved edits")
         }
         public static var emptyTitle: String { String(localized: "tabs.emptyTitle", defaultValue: "No Open Tabs", bundle: .module, comment: "Empty state title") }
+        public static var recentFiles: String { String(localized: "tabs.recentFiles", defaultValue: "Recent Files", bundle: .module, comment: "Start page section listing recently opened files") }
         public static var emptyMessage: String { String(localized: "tabs.emptyMessage", defaultValue: "Start a new tab or open a file.", bundle: .module, comment: "Empty state description") }
     }
 
