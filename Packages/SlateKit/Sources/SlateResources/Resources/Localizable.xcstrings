@@ -1525,6 +1525,18 @@
         }
       }
     },
+    "tabs.recentFiles" : {
+      "comment" : "Start page section listing recently opened files",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Recent Files"
+          }
+        }
+      }
+    },
     "tabs.unsaved" : {
       "comment" : "Location of a tab that has no file",
       "extractionState" : "extracted_with_value",
