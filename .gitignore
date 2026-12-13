@@ -1,0 +1,10 @@
+build/
+.DS_Store
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+.build/
+.swiftpm/
+Packages/SlateKit/.build/
+
+# Local planning notes
+docs/spec.md

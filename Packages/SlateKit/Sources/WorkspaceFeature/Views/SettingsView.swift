@@ -1,0 +1,63 @@
+import EditorKit
+import SlateCore
+import SwiftUI
+import SlateResources
+
+public struct SettingsView: View {
+    @Bindable var settings: AppSettings
+
+    public init(settings: AppSettings) {
+        self.settings = settings
+    }
+
+    /// Common sizes for quick jumps; ⌘+ and ⌘− still step by one point, so the current size is
+    /// always listed even when it's in between.
+    private var fontSizes: [Int] {
+        let common = [10, 11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 28, 32, 36]
+        return Array(Set(common + [Int(settings.fontSize)])).sorted()
+    }
+
+    private var fontSize: Binding<Int> {
+        Binding(get: { Int(settings.fontSize) }, set: { settings.fontSize = Double($0) })
+    }
+
+    public var body: some View {
+        Form {
+            Section {
+                Picker(Strings.Settings.appearance, selection: $settings.appearance) {
+                    Text(Strings.Settings.appearanceSystem).tag(AppearanceMode.system)
+                    Text(Strings.Settings.appearanceLight).tag(AppearanceMode.light)
+                    Text(Strings.Settings.appearanceDark).tag(AppearanceMode.dark)
+                }
+                .pickerStyle(.segmented)
+            }
+            Section(Strings.Settings.editorSection) {
+                Picker(Strings.Settings.fontSize, selection: fontSize) {
+                    ForEach(fontSizes, id: \.self) { Text(Strings.Settings.points($0)).tag($0) }
+                }
+                Toggle(Strings.Settings.wrapLongLines, isOn: $settings.wrapLines)
+                Toggle(Strings.Settings.showLineNumbers, isOn: $settings.showLineNumbers)
+                Toggle(Strings.Settings.highlightCurrentLine, isOn: $settings.highlightCurrentLine)
+                Picker(Strings.Settings.indentationForNewTabs, selection: $settings.defaultIndentation) {
+                    ForEach(Indentation.menuChoices, id: \.self) { Text($0.label).tag($0) }
+                }
+            }
+            Section(Strings.Settings.windowSection) {
+                Picker(Strings.Settings.tabs, selection: $settings.tabsOnTop) {
+                    Text(Strings.Settings.tabsInSidebar).tag(false)
+                    Text(Strings.Settings.tabsAlongTop).tag(true)
+                }
+                .pickerStyle(.radioGroup)
+            }
+            Section {
+                Text(Strings.Settings.autosaveNote(AppInfo.name))
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+        .scrollDisabled(true)   // everything fits; without this a scroll bar shows when scroll bars are set to always show
+        .frame(width: 460)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
