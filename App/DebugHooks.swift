@@ -12,6 +12,8 @@ enum DebugHooks {
     /// second copy can run next to the real one without touching its tabs or settings.
     static func makeWorkspace() -> Workspace? {
         guard environment["SLATE_DEMO"] != nil else { return nil }
+        let notes = FileManager.default.temporaryDirectory.appending(path: "Notes")
+        Document.debugPathAliases = [(notes.path, Document.realHomeForDebug + "/Documents/Notes")]
         let workspace = Workspace.isolated(named: "Demo")
         let settings = workspace.settings
         switch environment["SLATE_DEMO_APPEARANCE"] {
@@ -167,7 +169,6 @@ struct PromoScript {
     }
 
     func run() async {
-        Document.debugPathAliases = [(folder.path, Document.realHomeForDebug + "/Documents/Notes")]
         Self.placeWindow()
         NSApp.activate()
         let names = ["todo.md", "deploy.sh", "notes.txt", "ideas.md"]
