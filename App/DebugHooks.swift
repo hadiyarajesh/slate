@@ -56,6 +56,13 @@ enum DebugHooks {
         } else if workspace.documents.count <= 1 {
             for text in DemoContent.tabs { workspace.newTab(text: text) }
         }
+        if let pins = environment["SLATE_DEMO_PIN"] {
+            // Comma-separated tab indices to pin, counted before pinning moves them.
+            let targets = pins.split(separator: ",").compactMap { Int($0) }
+                .filter { workspace.documents.indices.contains($0) }
+                .map { workspace.documents[$0] }
+            for document in targets { workspace.togglePin(document) }
+        }
         if let name = environment["SLATE_DEMO_SNAPSHOT"] {
             // Draws the window into <sandbox tmp>/<name>.png after a few seconds. Unlike screen
             // capture, this works while the screen is locked.
@@ -93,6 +100,20 @@ enum DebugHooks {
                 workspace.selectedEditor?.goToLine(line)
                 workspace.selectedEditor?.textView.displayIfNeeded()
                 NSLog("DEBUGSTEP goto took %.0f ms", Date().timeIntervalSince(start) * 1000)
+            }
+        }
+        if let caret = environment["SLATE_DEMO_CARET"] {
+            // "line,column", both from 1: puts the caret there, e.g. to show bracket matching.
+            let parts = caret.split(separator: ",").compactMap { Int($0) }
+            Task {
+                try? await Task.sleep(for: .seconds(2))
+                guard parts.count == 2, let editor = workspace.selectedEditor else { return }
+                let text = editor.text as NSString
+                var lineStart = 0
+                for _ in 1..<max(1, parts[0]) where lineStart < text.length {
+                    lineStart = NSMaxRange(text.lineRange(for: NSRange(location: lineStart, length: 0)))
+                }
+                editor.selection = NSRange(location: min(text.length, lineStart + parts[1] - 1), length: 0)
             }
         }
         let index = Int(environment["SLATE_DEMO_TAB"] ?? "") ?? 0

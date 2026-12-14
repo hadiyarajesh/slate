@@ -577,6 +577,18 @@
         }
       }
     },
+    "command.pinTab" : {
+      "comment" : "Tab context menu and palette: keep a tab at the top of the list",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pin Tab"
+          }
+        }
+      }
+    },
     "command.regularExpression" : {
       "comment" : "Find option",
       "extractionState" : "extracted_with_value",
@@ -825,6 +837,18 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Turn Word Wrap On"
+          }
+        }
+      }
+    },
+    "command.unpinTab" : {
+      "comment" : "Tab context menu and palette",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Unpin Tab"
           }
         }
       }

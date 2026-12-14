@@ -10,6 +10,8 @@ public enum Theme {
     public static var editorText: NSColor { .textColor }
     public static var caret: NSColor { .controlAccentColor }
     public static var currentLineHighlight: NSColor { NSColor.controlAccentColor.withAlphaComponent(0.07) }
+    public static var bracketMatchFill: NSColor { NSColor.controlAccentColor.withAlphaComponent(0.12) }
+    public static var bracketMatchStroke: NSColor { NSColor.controlAccentColor.withAlphaComponent(0.55) }
     public static var findMatchFill: NSColor { NSColor.systemYellow.withAlphaComponent(0.2) }
     public static var findCurrentMatchFill: NSColor { NSColor.systemOrange.withAlphaComponent(0.42) }
     public static var findCurrentMatchStroke: NSColor { .systemOrange }

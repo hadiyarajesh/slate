@@ -96,3 +96,31 @@ import Testing
         }
     }
 }
+
+@Suite struct BracketMatcherTests {
+    private func match(_ text: String, caret: Int) -> [Int]? {
+        BracketMatcher.match(in: text as NSString, caret: caret).map { [$0.bracket, $0.partner] }
+    }
+
+    @Test func matchesAfterAndBeforeCaret() {
+        #expect(match("f(a[1])", caret: 7) == [6, 1])   // after the closing paren
+        #expect(match("f(a[1])", caret: 1) == [1, 6])   // before the opening paren
+        #expect(match("{ x }", caret: 0) == [0, 4])
+    }
+
+    @Test func skipsNestedPairs() {
+        #expect(match("((()))", caret: 1) == [0, 5])
+        #expect(match("{[()]}", caret: 6) == [5, 0])
+    }
+
+    @Test func noMatch() {
+        #expect(match("abc", caret: 1) == nil)
+        #expect(match("(abc", caret: 1) == nil)
+        #expect(match("", caret: 0) == nil)
+    }
+
+    @Test func handlesSurrogatePairs() {
+        // 😀 is two UTF-16 units.
+        #expect(match("(😀)", caret: 4) == [3, 0])
+    }
+}

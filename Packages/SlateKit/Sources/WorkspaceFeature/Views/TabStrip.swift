@@ -73,6 +73,15 @@ private struct TabItem: View {
 
     var body: some View {
         ZStack {
+            if document.isPinned {
+                HStack {
+                    Image(systemName: "pin.fill")
+                        .font(.system(size: 8.5))
+                        .foregroundStyle(.tertiary)
+                    Spacer()
+                }
+                .padding(.horizontal, 10)
+            }
             Text(document.displayName)
                 .font(.system(size: 12.5, weight: isSelected ? .semibold : .regular))
                 .foregroundStyle(isSelected ? .primary : .secondary)

@@ -46,6 +46,7 @@ extension Workspace {
             documents.append(document)
         }
 
+        keepPinnedFirst()
         let restoredSelection = snapshot.selectedTabID.flatMap { id in documents.first { $0.id == id }?.id }
         selectedID = restoredSelection ?? documents.first?.id
         if documents.isEmpty { newTab() }

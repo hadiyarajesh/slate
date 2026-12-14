@@ -230,6 +230,7 @@ public final class EditorController: NSObject {
     public func containerDidResize() {
         if wrapsLines { applyWrap() }
         highlighter?.refreshVisible()
+        updateBracketMatch()
     }
 
     private func applyWrap() {
@@ -468,6 +469,17 @@ public final class EditorController: NSObject {
         cursor.selectedLines = selection.length > 0 ? lineIndex.line(at: max(selection.location, selection.upperBound - 1)) - line + 1 : 0
     }
 
+    private func updateBracketMatch() {
+        let selection = textView.selectedRange()
+        guard selection.length == 0, let storage = textView.textStorage,
+              let match = BracketMatcher.match(in: storage.mutableString, caret: selection.location)
+        else {
+            textView.setMatchedBrackets([])
+            return
+        }
+        textView.setMatchedBrackets([match.bracket, match.partner])
+    }
+
     @objc private func viewDidScroll(_ note: Notification) {
         highlighter?.refreshVisible()
         gutter?.needsDisplay = true
@@ -489,12 +501,14 @@ extension EditorController: NSTextViewDelegate {
         gutter?.updateThickness()
         // A wider gutter (line 100, 1,000…) narrows the text; let the scroll view retile first.
         if wrapsLines, gutter?.ruleThickness != thickness { rewrapAfterRetile() }
+        updateBracketMatch()
         gutter?.needsDisplay = true
         updateCursor()
     }
 
     public func textViewDidChangeSelection(_ notification: Notification) {
         updateCursor()
+        updateBracketMatch()
         textView.refreshCurrentLineHighlight()
         gutter?.needsDisplay = true
         onSelectionChange?()

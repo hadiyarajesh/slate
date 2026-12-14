@@ -61,6 +61,9 @@ extension Workspace {
         add(Strings.Command.saveAs, Shortcuts.saveAs, enabled: hasTab) { [weak self] in if let document { self?.saveAs(document) } }
         add(Strings.Command.saveAll, Shortcuts.saveAll) { [weak self] in self?.saveAll() }
         add(Strings.Command.closeTab, Shortcuts.closeTab, enabled: hasTab) { [weak self] in if let document { self?.close(document) } }
+        if let document {
+            add(document.isPinned ? Strings.Command.unpinTab : Strings.Command.pinTab) { [weak self] in self?.togglePin(document) }
+        }
         add(Strings.Command.reopenClosedTab, Shortcuts.reopenClosedTab, enabled: canReopenClosedTab) { [weak self] in
             DispatchQueue.main.async { self?.showClosedTabs() }
         }

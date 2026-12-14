@@ -26,6 +26,47 @@ public final class EditorTextView: NSTextView {
             lineRect.intersection(rect).fill()
         }
         drawFindMatches(in: rect)
+        drawBracketMatch(in: rect)
+    }
+
+    // MARK: Bracket matching
+
+    /// The bracket beside the caret and its partner, outlined while the caret stays there.
+    private var bracketRects: [NSRect] = []
+
+    func setMatchedBrackets(_ positions: [Int]) {
+        let newRects = positions.flatMap { rects(for: NSRange(location: $0, length: 1)) }
+        guard newRects != bracketRects else { return }
+        for old in bracketRects { setNeedsDisplay(old.insetBy(dx: -2, dy: -2)) }
+        for new in newRects { setNeedsDisplay(new.insetBy(dx: -2, dy: -2)) }
+        bracketRects = newRects
+    }
+
+    private func drawBracketMatch(in rect: NSRect) {
+        for box in bracketRects where box.intersects(rect) {
+            let path = NSBezierPath(roundedRect: box, xRadius: 2.5, yRadius: 2.5)
+            Theme.bracketMatchFill.setFill()
+            path.fill()
+            Theme.bracketMatchStroke.setStroke()
+            path.lineWidth = 1
+            path.stroke()
+        }
+    }
+
+    /// Boxes around a character range, in view coordinates.
+    private func rects(for characters: NSRange) -> [NSRect] {
+        guard let layoutManager = textLayoutManager, let content = layoutManager.textContentManager,
+              let from = content.location(layoutManager.documentRange.location, offsetBy: characters.location),
+              let to = content.location(from, offsetBy: characters.length),
+              let range = NSTextRange(location: from, end: to)
+        else { return [] }
+        let origin = textContainerOrigin
+        var result: [NSRect] = []
+        layoutManager.enumerateTextSegments(in: range, type: .standard, options: []) { _, frame, _, _ in
+            result.append(frame.offsetBy(dx: origin.x, dy: origin.y).insetBy(dx: -0.5, dy: 1))
+            return true
+        }
+        return result
     }
 
     // MARK: Find matches

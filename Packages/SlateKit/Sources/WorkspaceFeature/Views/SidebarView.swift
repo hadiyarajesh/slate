@@ -21,6 +21,11 @@ struct SidebarView: View {
                 .padding(.bottom, 4)
 
                 ForEach(workspace.documents) { document in
+                    if !document.isPinned, workspace.pinnedCount > 0, document.id == workspace.documents[workspace.pinnedCount].id {
+                        Rectangle().fill(Theme.tabDivider).frame(height: 1)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                    }
                     SidebarRow(workspace: workspace, document: document, isSelected: document.id == workspace.selectedID)
                         .onTapGesture { workspace.select(document) }
                         .contextMenu { TabContextMenu(workspace: workspace, document: document) }
@@ -87,7 +92,18 @@ private struct SidebarRow: View {
                     .truncationMode(.middle)
             }
             Spacer(minLength: 4)
-            if isHovering {
+            if isHovering, document.isPinned {
+                // Pinned tabs offer to unpin rather than close; ⌘W and the menu still close them.
+                Button { withAnimation(.snappy) { workspace.togglePin(document) } } label: {
+                    Image(systemName: "pin.slash")
+                        .font(.system(size: 10, weight: .semibold))
+                        .frame(width: 18, height: 18)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+                .help(Strings.Command.unpinTab)
+            } else if isHovering {
                 Button { workspace.close(document) } label: {
                     Image(systemName: "xmark")
                         .font(.system(size: 9, weight: .bold))
@@ -97,6 +113,11 @@ private struct SidebarRow: View {
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)
                 .help(Strings.Command.closeTab)
+            } else if document.isPinned && !document.showsUnsavedDot {
+                Image(systemName: "pin.fill")
+                    .font(.system(size: 9.5))
+                    .foregroundStyle(.tertiary)
+                    .frame(width: 18)
             } else if document.showsUnsavedDot {
                 Circle().fill(Theme.unsavedDot).frame(width: 7, height: 7)
                     .frame(width: 18)
@@ -119,6 +140,10 @@ struct TabContextMenu: View {
     let document: Document
 
     var body: some View {
+        Button(document.isPinned ? Strings.Command.unpinTab : Strings.Command.pinTab) {
+            withAnimation(.snappy) { workspace.togglePin(document) }
+        }
+        Divider()
         Button(Strings.Command.closeTab) { workspace.close(document) }
         Button(Strings.Command.closeOtherTabs) { workspace.closeOthers(document) }
             .disabled(workspace.documents.count < 2)

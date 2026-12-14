@@ -83,11 +83,31 @@ public final class Workspace {
 
     func insert(_ document: Document) {
         if let selected, let index = documents.firstIndex(where: { $0.id == selected.id }) {
-            documents.insert(document, at: index + 1)
+            // Never inside the pinned block, even when a pinned tab is selected.
+            documents.insert(document, at: max(index + 1, pinnedCount))
         } else {
             documents.append(document)
         }
         selectedID = document.id
+    }
+
+    // MARK: Pinned tabs
+
+    /// Pinned tabs always come first, so they are the first `pinnedCount` documents.
+    public var pinnedCount: Int { documents.prefix(while: \.isPinned).count }
+
+    /// Pinning moves the tab to the end of the pinned block; unpinning, to just after it.
+    public func togglePin(_ document: Document) {
+        guard let from = documents.firstIndex(where: { $0.id == document.id }) else { return }
+        documents.remove(at: from)
+        document.isPinned.toggle()
+        documents.insert(document, at: pinnedCount)
+        scheduleSnapshot()
+    }
+
+    /// Restores pinned-first order, keeping the order within each group.
+    func keepPinnedFirst() {
+        documents = documents.filter(\.isPinned) + documents.filter { !$0.isPinned }
     }
 
     public func select(_ document: Document) { selectedID = document.id }
@@ -110,6 +130,7 @@ public final class Workspace {
 
     public func moveDocuments(from source: IndexSet, to destination: Int) {
         documents.move(fromOffsets: source, toOffset: destination)
+        keepPinnedFirst()
         scheduleSnapshot()
     }
 
@@ -118,7 +139,9 @@ public final class Workspace {
         guard id != target, let from = documents.firstIndex(where: { $0.id == id }) else { return }
         let document = documents.remove(at: from)
         let to = target.flatMap { target in documents.firstIndex { $0.id == target } } ?? documents.endIndex
-        documents.insert(document, at: to)
+        // A pinned tab stays among the pinned ones, and other tabs stay after them.
+        let pinned = pinnedCount
+        documents.insert(document, at: document.isPinned ? min(to, pinned) : max(to, pinned))
         scheduleSnapshot()
     }
 
@@ -129,7 +152,7 @@ public final class Workspace {
 
     public func closeOthers(_ keep: Document) {
         Task {
-            for document in documents where document.id != keep.id {
+            for document in documents where document.id != keep.id && !document.isPinned {
                 guard await closeConfirmed(document) else { return }
             }
         }
