@@ -62,6 +62,11 @@ unsaved text. It writes them atomically and prunes unreferenced buffers. The san
 saved files using security-scoped bookmarks. On launch, `restoreSession()` runs in
 `applicationWillFinishLaunching` before Finder open events arrive.
 
+**Start page.** With no tabs open (first launch, or after closing the last tab), the window shows
+`EmptyWorkspaceView`: the main actions and the five most recent files. The sidebar and its toggle
+are hidden meanwhile; that doesn't change the tabs-on-top setting. A file joins Recent Files when
+it's opened and leaves again if it fails to load.
+
 **Find.** `FindModel` debounces typing by 120 ms and searches a copy of the text in a detached task.
 It caps the search for very large files and uses generation numbers to discard stale results.
 `EditorTextView.drawBackground` draws matches without adding text attributes. This keeps find
@@ -224,8 +229,7 @@ Existing copies find updates through `SUFeedURL`, which points at the latest rel
 `appcast.xml`, so every release must attach one. The appcast is signed with Sparkle's EdDSA key,
 which lives in the login keychain under the account `slate`; `SUPublicEDKey` in `project.yml` is its
 public half. Losing the private key means existing copies can no longer verify updates, so keep a
-backup (`generate_keys --account slate -x <file>`) somewhere safe. Version 0.1.0 shipped without
-Sparkle, so its users update by hand once.
+backup (`generate_keys --account slate -x <file>`) somewhere safe.
 
 Before running the release script, bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in
 `project.yml` and run `xcodegen generate`. The app reads its version from those settings.

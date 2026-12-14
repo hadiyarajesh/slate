@@ -19,10 +19,13 @@ unsaved tabs when you quit the app or restart your Mac.
 - **Syntax coloring** for Swift, Kotlin and Java, JavaScript and TypeScript, Python, SQL, shell,
   JSON, YAML, HTML and XML, Markdown, and logs. Matching brackets are outlined.
 - **Preview JSON and Markdown.** Switch between the raw text and a rendered preview with ⌥⌘P.
+  JSON opens as a tree you can expand and copy from. Invalid JSON shows the line where it breaks.
 - **Text tools.** Format or minify JSON, sort lines, remove duplicates, change case, and encode or
   decode Base64 and URLs from the palette.
 - **Split the window** with ⌘\ to see two tabs side by side, or two parts of one file.
 - **Pin tabs** to keep them at the top of the list.
+- **Drag files in** from Finder to open them in tabs, or pick one from Recent Files on the start
+  page.
 - **Find and replace as you type.** Use regular expressions, match case, or match whole words.
   Press ⇧⌘F to search all open tabs.
 - **Run commands from the palette.** Press ⇧⌘P to run any command. Press ⌘P to switch tabs or jump
