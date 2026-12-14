@@ -146,6 +146,11 @@ These issues have taken time to diagnose.
 - `NSScrollView` lays the line-number ruler over the clip view and insets the content instead of
   narrowing it. Wrap width is the content width minus those insets, and it changes when the gutter
   gains a digit.
+- The text view follows the scroll view's width and reflows the moment its frame changes. Read the
+  paragraph at the top before that (`containerWillResize`) and scroll it back after the rewrap, or
+  showing the sidebar or opening a split lands on other text.
+- macOS 26 draws the toolbar differently over content that isn't in a scroll view. Keep every
+  preview state (loading, invalid JSON) inside one, or the toolbar flashes on Raw/Preview switches.
 - A mirror must join the shared text storage only after its text view is set up. Configuring a
   text view restyles all the text it shows, which wipes the syntax colors.
 - Memory-mapping a large file made opening slower, not faster: page faults during decoding cost
@@ -180,6 +185,9 @@ See `App/DebugHooks.swift`.
   such as `formatJSON`. `SLATE_DEMO_GOTO=<line>` jumps to a line and logs how long it took.
   `SLATE_DEMO_SNAPSHOT=<name>` draws the window into `<sandbox tmp>/<name>.png`, which works while
   the screen is locked but leaves out glass and web views.
+- `SLATE_DEMO_ACTION=tabs|preview|split` moves the tabs, switches Raw/Preview or toggles a split
+  after `SLATE_DEMO_ACTION_AT` seconds (default 3). SwiftUI animations don't run while the screen
+  is locked, so the sidebar stays put in a snapshot then.
 - `SLATE_DEMO_SCENE=preview` shows the selected tab's preview. `findtabs` searches all tabs for
   `SLATE_DEMO_QUERY` and, with `SLATE_DEMO_PICK=<index>`, picks a result. `split` splits the
   window; `SLATE_DEMO_SPLIT_TAB=<index>` puts another tab on the left, and
