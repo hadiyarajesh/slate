@@ -341,7 +341,8 @@ struct EmptyWorkspaceView: View {
                         ForEach(recentFiles, id: \.path) { recent in
                             let url = URL(fileURLWithPath: recent.path)
                             StartRow(fileIcon: url, title: url.lastPathComponent,
-                                     detail: Document.abbreviate(url.deletingLastPathComponent().path)) {
+                                     detail: Document.abbreviate(url.deletingLastPathComponent().path),
+                                     onRemove: { withAnimation(.snappy) { workspace.removeRecent(recent) } }) {
                                 workspace.openRecent(recent)
                             }
                         }
@@ -384,22 +385,26 @@ private struct StartRow: View {
     private let title: String
     private let detail: String?
     private let shortcut: String?
+    private let onRemove: (() -> Void)?
     private let action: () -> Void
     @State private var isHovering = false
+    @State private var isHoveringRemove = false
 
     init(systemImage: String, title: String, shortcut: String, action: @escaping () -> Void) {
         icon = .symbol(systemImage)
         self.title = title
         detail = nil
         self.shortcut = shortcut
+        onRemove = nil
         self.action = action
     }
 
-    init(fileIcon url: URL, title: String, detail: String, action: @escaping () -> Void) {
+    init(fileIcon url: URL, title: String, detail: String, onRemove: @escaping () -> Void, action: @escaping () -> Void) {
         icon = .file(url)
         self.title = title
         self.detail = detail
         shortcut = nil
+        self.onRemove = onRemove
         self.action = action
     }
 
@@ -428,11 +433,29 @@ private struct StartRow: View {
                 }
             }
             .padding(.horizontal, 8)
+            .padding(.trailing, onRemove == nil ? 0 : 24)
             .frame(height: detail == nil ? 38 : 44)
             .background(isHovering ? Theme.startRowHoverFill : .clear, in: .rect(cornerRadius: 9))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        // Beside the row's button rather than inside it: a button within a button doesn't get the click.
+        .overlay(alignment: .trailing) {
+            if let onRemove, isHovering {
+                Button(action: onRemove) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 20, height: 20)
+                        .background(isHoveringRemove ? Theme.tabCloseHoverFill : .clear, in: .rect(cornerRadius: 5))
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .onHover { isHoveringRemove = $0 }
+                .help(Strings.Tabs.removeRecent)
+                .padding(.trailing, 10)
+            }
+        }
         .onHover { isHovering = $0 }
     }
 

@@ -86,6 +86,7 @@ public enum Strings {
         }
         public static var emptyTitle: String { String(localized: "tabs.emptyTitle", defaultValue: "No Open Tabs", bundle: .module, comment: "Empty state title") }
         public static var recentFiles: String { String(localized: "tabs.recentFiles", defaultValue: "Recent Files", bundle: .module, comment: "Start page section listing recently opened files") }
+        public static var removeRecent: String { String(localized: "tabs.removeRecent", defaultValue: "Remove from Recent Files", bundle: .module, comment: "Tooltip for the × on a start page recent file") }
         public static var emptyMessage: String { String(localized: "tabs.emptyMessage", defaultValue: "Start a new tab or open a file.", bundle: .module, comment: "Empty state description") }
     }
 

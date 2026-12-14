@@ -68,6 +68,11 @@ extension Workspace {
         }
     }
 
+    public func removeRecent(_ recent: RecentFile) {
+        recentFiles.removeAll { $0.path == recent.path }
+        scheduleSnapshot()
+    }
+
     public func clearRecentFiles() {
         recentFiles = []
         scheduleSnapshot()

@@ -2113,6 +2113,18 @@
         }
       }
     },
+    "tabs.removeRecent" : {
+      "comment" : "Tooltip for the × on a start page recent file",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Remove from Recent Files"
+          }
+        }
+      }
+    },
     "tabs.unsaved" : {
       "comment" : "Location of a tab that has no file",
       "extractionState" : "extracted_with_value",
