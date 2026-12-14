@@ -52,6 +52,31 @@ import Testing
         }
     }
 
+    /// A trailing comma is reported where it is, not at the bracket lines below.
+    @Test func trailingCommaPointsAtTheComma() {
+        let text = "[\n  {\"a\": 1},\n\n]"
+        do {
+            _ = try JSON.parse(text)
+            Issue.record("Expected an error")
+        } catch {
+            #expect(error.line == 2)
+            #expect(error.column == 11)
+            #expect((text as NSString).substring(from: error.offset).hasPrefix(","))
+        }
+    }
+
+    /// A missing comma is reported right after the value it should follow.
+    @Test func missingCommaPointsAfterThePreviousValue() {
+        let text = "[\n  {\"a\": 1}\n  {\"b\": 2}\n]"
+        do {
+            _ = try JSON.parse(text)
+            Issue.record("Expected an error")
+        } catch {
+            #expect(error.line == 2)
+            #expect(error.column == 11)
+        }
+    }
+
     @Test func errorColumnCountsCharactersNotBytes() {
         do {
             _ = try JSON.parse(#"["é", x]"#)

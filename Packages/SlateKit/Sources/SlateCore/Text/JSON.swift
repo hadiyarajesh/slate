@@ -171,16 +171,22 @@ public enum JSON {
                 i += 1
                 skipWhitespace()
                 members.append((key, try parseValue()))
+                let valueEnd = i
                 skipWhitespace()
                 guard i < bytes.count else { throw fail(Strings.JSONProblem.endedInObject) }
                 if bytes[i] == UInt8(ascii: ",") {
+                    let comma = i
                     i += 1
                     skipWhitespace()
-                    if i < bytes.count && bytes[i] == UInt8(ascii: "}") { throw fail(Strings.JSONProblem.trailingCommaObject) }
+                    // Point at the comma itself, which may be lines above the closing bracket.
+                    if i < bytes.count && bytes[i] == UInt8(ascii: "}") {
+                        throw Failure(message: Strings.JSONProblem.trailingCommaObject, byteOffset: comma)
+                    }
                     continue
                 }
                 if bytes[i] == UInt8(ascii: "}") { i += 1; return .object(members) }
-                throw fail(Strings.JSONProblem.expectedObjectSeparator)
+                // The comma belongs right after the value, not at the next token (often a line below).
+                throw Failure(message: Strings.JSONProblem.expectedObjectSeparator, byteOffset: valueEnd)
             }
         }
 
@@ -195,16 +201,22 @@ public enum JSON {
             while true {
                 skipWhitespace()
                 items.append(try parseValue())
+                let valueEnd = i
                 skipWhitespace()
                 guard i < bytes.count else { throw fail(Strings.JSONProblem.endedInArray) }
                 if bytes[i] == UInt8(ascii: ",") {
+                    let comma = i
                     i += 1
                     skipWhitespace()
-                    if i < bytes.count && bytes[i] == UInt8(ascii: "]") { throw fail(Strings.JSONProblem.trailingCommaArray) }
+                    // Point at the comma itself, which may be lines above the closing bracket.
+                    if i < bytes.count && bytes[i] == UInt8(ascii: "]") {
+                        throw Failure(message: Strings.JSONProblem.trailingCommaArray, byteOffset: comma)
+                    }
                     continue
                 }
                 if bytes[i] == UInt8(ascii: "]") { i += 1; return .array(items) }
-                throw fail(Strings.JSONProblem.expectedArraySeparator)
+                // The comma belongs right after the value, not at the next token (often a line below).
+                throw Failure(message: Strings.JSONProblem.expectedArraySeparator, byteOffset: valueEnd)
             }
         }
 
