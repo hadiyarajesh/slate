@@ -968,7 +968,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "This looks like a binary file, so %@ can't open it as text."
+            "value" : "This file type isn't supported. %@ opens text files only."
           }
         }
       }

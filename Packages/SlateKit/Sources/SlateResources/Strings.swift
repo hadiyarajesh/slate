@@ -296,7 +296,7 @@ public enum Strings {
 
     public enum Error {
         public static func binaryFile(_ appName: String) -> String {
-            String(localized: "error.binaryFile", defaultValue: "This looks like a binary file, so \(appName) can't open it as text.", bundle: .module, comment: "Shown when a file is not text")
+            String(localized: "error.binaryFile", defaultValue: "This file type isn't supported. \(appName) opens text files only.", bundle: .module, comment: "Shown when a file is not text")
         }
         public static func cannotEncode(_ encoding: String) -> String {
             String(localized: "error.cannotEncode", defaultValue: "Some characters can't be saved as \(encoding). Change the encoding to UTF-8 and save again.", bundle: .module, comment: "Shown when the file's encoding can't hold the text")
