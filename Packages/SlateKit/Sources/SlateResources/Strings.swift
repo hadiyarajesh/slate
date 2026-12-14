@@ -122,6 +122,9 @@ public enum Strings {
         public static func closedSubtitle(_ place: String, _ age: String) -> String {
             String(localized: "palette.closedSubtitle", defaultValue: "\(place) · closed \(age)", bundle: .module, comment: "Closed tab subtitle: where it lived and when it closed")
         }
+        public static func lineMatches(_ number: Int, _ count: Int) -> String {
+            String(localized: "palette.lineMatches", defaultValue: "Line \(number) · \(count) matches", bundle: .module, comment: "Find in all tabs: a line with several matches")
+        }
         public static func lineNumber(_ number: Int) -> String {
             String(localized: "palette.lineNumber", defaultValue: "Line \(number)", bundle: .module, comment: "Find in all tabs: where the match is")
         }

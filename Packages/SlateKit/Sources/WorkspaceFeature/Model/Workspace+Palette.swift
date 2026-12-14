@@ -163,10 +163,14 @@ extension Workspace {
                     let line = text.lineRange(for: NSRange(location: found.location, length: 0))
                     if lineIndex == nil { lineIndex = document.editor?.lineIndex ?? document.pendingLineIndex ?? LineIndex(string: text) }
                     let number = (lineIndex?.line(at: found.location) ?? 0) + 1
+                    // One row per line; every match on it is marked, and counted when there are several.
+                    let onLine = Self.matches(of: query, in: text, range: line)
+                    let snippet = Self.snippet(of: text, line: line, match: found)
                     items.append(PaletteItem(
                         id: "match-\(document.id)-\(found.location)",
-                        title: Self.snippet(of: text, line: line, match: found),
-                        subtitle: Strings.Palette.lineNumber(number),
+                        title: snippet,
+                        titleHighlights: Self.matches(of: query, in: snippet as NSString, range: NSRange(location: 0, length: (snippet as NSString).length)),
+                        subtitle: onLine.count > 1 ? Strings.Palette.lineMatches(number, onLine.count) : Strings.Palette.lineNumber(number),
                         section: document.displayName
                     ) { [weak self] in self?.select(range: found, in: document) })
                     searchFrom = line.upperBound
@@ -175,6 +179,18 @@ extension Workspace {
         }
         tabSearchCache = (query, items)
         return items
+    }
+
+    private static func matches(of query: String, in text: NSString, range: NSRange) -> [NSRange] {
+        var found: [NSRange] = []
+        var from = range.location
+        while from < NSMaxRange(range) {
+            let match = text.range(of: query, options: [.caseInsensitive], range: NSRange(location: from, length: NSMaxRange(range) - from))
+            guard match.location != NSNotFound, match.length > 0 else { break }
+            found.append(match)
+            from = NSMaxRange(match)
+        }
+        return found
     }
 
     /// The line around a match, trimmed, and cut to keep the match in view.

@@ -7,11 +7,14 @@ public struct PaletteItem: Identifiable {
     public let subtitle: String?
     public let shortcut: String?
     public let section: String
+    /// Parts of `title` to mark, as UTF-16 ranges: the matches in find-in-tabs results.
+    public let titleHighlights: [NSRange]
     public let action: () -> Void
 
-    public init(id: String, title: String, subtitle: String? = nil, shortcut: String? = nil, section: String, action: @escaping () -> Void) {
+    public init(id: String, title: String, titleHighlights: [NSRange] = [], subtitle: String? = nil, shortcut: String? = nil, section: String, action: @escaping () -> Void) {
         self.id = id
         self.title = title
+        self.titleHighlights = titleHighlights
         self.subtitle = subtitle
         self.shortcut = shortcut
         self.section = section
@@ -126,9 +129,18 @@ public struct PaletteView: View {
         .onChange(of: query) { selectedIndex = 0 }
     }
 
+    private func title(of item: PaletteItem, isSelected: Bool) -> AttributedString {
+        var title = AttributedString(item.title)
+        for highlight in item.titleHighlights {
+            guard let range = Range(highlight, in: title) else { continue }
+            title[range].backgroundColor = isSelected ? Theme.paletteMatchSelectedFill : Theme.paletteMatchFill
+        }
+        return title
+    }
+
     private func row(_ item: PaletteItem, isSelected: Bool) -> some View {
         HStack(spacing: 10) {
-            Text(item.title).fontWeight(.medium).lineLimit(1)
+            Text(title(of: item, isSelected: isSelected)).fontWeight(.medium).lineLimit(1)
             if let subtitle = item.subtitle {
                 Text(subtitle)
                     .font(.system(size: 12))

@@ -1477,6 +1477,18 @@
         }
       }
     },
+    "palette.lineMatches" : {
+      "comment" : "Find in all tabs: a line with several matches",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Line %1$lld · %2$lld matches"
+          }
+        }
+      }
+    },
     "palette.lineNumber" : {
       "comment" : "Find in all tabs: where the match is",
       "extractionState" : "extracted_with_value",
