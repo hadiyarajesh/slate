@@ -6,10 +6,8 @@ import SlateCore
 /// to the background, and on quit. All disk writes go through one serial queue, so they land in order.
 extension Workspace {
     public func restoreSession() {
-        guard let snapshot = store.loadSnapshot() else {
-            newTab()
-            return
-        }
+        // With nothing to restore (first launch, or every tab closed), the window opens on the start page.
+        guard let snapshot = store.loadSnapshot() else { return }
         recentFiles = snapshot.recentFiles
         var toLoad: [(Document, URL)] = []
 
@@ -49,7 +47,6 @@ extension Workspace {
         keepPinnedFirst()
         let restoredSelection = snapshot.selectedTabID.flatMap { id in documents.first { $0.id == id }?.id }
         selectedID = restoredSelection ?? documents.first?.id
-        if documents.isEmpty { newTab() }
         if let otherID = snapshot.splitTabID, documents.contains(where: { $0.id == otherID }), selectedID != nil {
             split = SplitState(otherID: otherID, focusIsRight: snapshot.splitFocusIsRight ?? true)
         }
