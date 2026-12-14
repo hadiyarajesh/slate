@@ -14,21 +14,61 @@ public final class EditorController: NSObject {
 
     public var onTextChange: (() -> Void)?
     public var onSelectionChange: (() -> Void)?
+    /// Called when this editor's text view takes keyboard focus.
+    public var onFocus: (() -> Void)? {
+        didSet { textView.onFocus = onFocus }
+    }
+
+    /// For a mirror: the editor that owns the text. Nil for an editor that owns its text.
+    public private(set) weak var source: EditorController?
+    /// Second views of the same text (the other side of a split), kept in step by this editor.
+    private let mirrors = NSHashTable<EditorController>.weakObjects()
 
     public private(set) var lineIndex: LineIndex
     public private(set) var settings: EditorSettings
     public var indentation: Indentation {
-        didSet { textView.indentation = indentation; applyParagraphStyle() }
+        didSet {
+            textView.indentation = indentation
+            applyParagraphStyle()
+            for mirror in mirrors.allObjects { mirror.indentation = indentation }
+        }
     }
 
     private let contentStorage: NSTextContentStorage
     private var pendingSelection: NSRange?
 
-    public init(text: String, lineIndex: LineIndex? = nil, indentation: Indentation, settings: EditorSettings, selection: NSRange = NSRange(location: 0, length: 0)) {
-        let contentStorage = NSTextContentStorage()
+    public convenience init(text: String, lineIndex: LineIndex? = nil, indentation: Indentation, settings: EditorSettings, selection: NSRange = NSRange(location: 0, length: 0)) {
+        self.init(contentStorage: NSTextContentStorage(), source: nil, text: text, lineIndex: lineIndex,
+                  indentation: indentation, settings: settings, selection: selection)
+    }
+
+    /// A second view of this editor's text, e.g. for the other side of a split. It has its own
+    /// selection, scroll position and gutter; edits in either show in both.
+    public func makeMirror() -> EditorController {
+        let mirror = EditorController(contentStorage: contentStorage, source: self, text: nil, lineIndex: lineIndex,
+                                      indentation: indentation, settings: settings, selection: textView.selectedRange())
+        mirror.onTextChange = onTextChange
+        mirror.setLanguage(language)
+        mirrors.add(mirror)
+        return mirror
+    }
+
+    /// Takes a mirror off the shared text, so its layout stops following every edit.
+    public func detachMirror() {
+        guard let source else { return }
+        source.mirrors.remove(self)
+        if let layoutManager = textView.textLayoutManager { contentStorage.removeTextLayoutManager(layoutManager) }
+        self.source = nil
+    }
+
+    /// With `text: nil` the editor shows `contentStorage` as it is (a mirror); otherwise it fills it.
+    private init(contentStorage: NSTextContentStorage, source: EditorController?, text: String?, lineIndex: LineIndex?,
+                 indentation: Indentation, settings: EditorSettings, selection: NSRange) {
         let layoutManager = NSTextLayoutManager()
-        contentStorage.addTextLayoutManager(layoutManager)
-        contentStorage.primaryTextLayoutManager = layoutManager
+        if source == nil {
+            contentStorage.addTextLayoutManager(layoutManager)
+            contentStorage.primaryTextLayoutManager = layoutManager
+        }
         let container = NSTextContainer(size: NSSize(width: 0, height: CGFloat.greatestFiniteMagnitude))
         container.widthTracksTextView = true
         container.lineFragmentPadding = 6
@@ -38,24 +78,30 @@ public final class EditorController: NSObject {
         let scrollView = NSScrollView()
 
         self.contentStorage = contentStorage
+        self.source = source
         self.textView = textView
         self.scrollView = scrollView
         self.settings = settings
         self.indentation = indentation
-        let nsText = text as NSString
-        self.isLargeFile = nsText.length > Self.largeFileThreshold
-        self.lineIndex = lineIndex ?? LineIndex(text: text)
+        let length = text.map { ($0 as NSString).length } ?? contentStorage.textStorage?.length ?? 0
+        self.isLargeFile = length > Self.largeFileThreshold
+        self.lineIndex = lineIndex ?? LineIndex(text: text ?? "")
         super.init()
 
         configure(textView: textView, scrollView: scrollView)
         textView.indentation = indentation
         textView.highlightsCurrentLine = settings.highlightCurrentLine
         textView.typingAttributes = baseAttributes()
+        // A mirror joins the shared text only now: setting up a text view (its text color, plain
+        // text mode) restyles all the text it shows, which would wipe the syntax colors.
+        if source != nil { contentStorage.addTextLayoutManager(layoutManager) }
 
-        contentStorage.performEditingTransaction {
-            contentStorage.textStorage?.setAttributedString(NSAttributedString(string: text, attributes: baseAttributes()))
+        if let text {
+            contentStorage.performEditingTransaction {
+                contentStorage.textStorage?.setAttributedString(NSAttributedString(string: text, attributes: baseAttributes()))
+            }
+            contentStorage.textStorage?.delegate = self
         }
-        contentStorage.textStorage?.delegate = self
 
         let ruler = LineNumberRulerView(
             textView: textView, scrollView: scrollView,
@@ -70,7 +116,7 @@ public final class EditorController: NSObject {
         highlighter = SyntaxHighlighter(textView: textView, lineIndex: { [unowned self] in self.lineIndex })
 
         applyWrap()
-        let clamped = NSRange(location: min(selection.location, nsText.length), length: min(selection.length, max(0, nsText.length - selection.location)))
+        let clamped = NSRange(location: min(selection.location, length), length: min(selection.length, max(0, length - selection.location)))
         textView.setSelectedRange(clamped)
         pendingSelection = clamped
         updateCursor()
@@ -87,6 +133,7 @@ public final class EditorController: NSObject {
 
     public func setLanguage(_ language: SyntaxLanguage?) {
         highlighter?.setLanguage(language)
+        for mirror in mirrors.allObjects { mirror.setLanguage(language) }
     }
 
     private func configure(textView: EditorTextView, scrollView: NSScrollView) {
@@ -144,6 +191,8 @@ public final class EditorController: NSObject {
     private func applyParagraphStyle() {
         let attributes = baseAttributes()
         textView.typingAttributes = attributes
+        // The text's attributes are shared; the editor that owns it restyles it once.
+        guard source == nil else { highlighter?.reset(); return }
         guard let storage = contentStorage.textStorage, storage.length > 0 else { return }
         contentStorage.performEditingTransaction {
             storage.addAttributes(attributes, range: NSRange(location: 0, length: storage.length))
@@ -164,10 +213,24 @@ public final class EditorController: NSObject {
         }
         if old.wrapLines != newSettings.wrapLines { applyWrap() }
         scrollView.rulersVisible = newSettings.showLineNumbers
+        if wrapsLines { rewrapAfterRetile() }
         textView.needsDisplay = true
+        for mirror in mirrors.allObjects { mirror.apply(newSettings) }
     }
 
     public var wrapsLines: Bool { settings.wrapLines && !isLargeFile }
+
+    /// The gutter's width decides the text's; wait for the scroll view to place the gutter.
+    private func rewrapAfterRetile() {
+        DispatchQueue.main.async { [weak self] in self?.applyWrap() }
+    }
+
+    /// Call when the editor's container changes size (e.g. a split pane is dragged), so wrapped
+    /// lines fit the new width.
+    public func containerDidResize() {
+        if wrapsLines { applyWrap() }
+        highlighter?.refreshVisible()
+    }
 
     private func applyWrap() {
         guard let container = textView.textContainer else { return }
@@ -176,10 +239,14 @@ public final class EditorController: NSObject {
             textView.isHorizontallyResizable = false
             textView.autoresizingMask = [.width]
             container.widthTracksTextView = true
-            let width = scrollView.contentSize.width
+            // The line-number ruler overlaps the clip view, which insets its content instead.
+            let insets = scrollView.contentView.contentInsets
+            let width = scrollView.contentSize.width - insets.left - insets.right
             if width > 0 {
                 textView.setFrameSize(NSSize(width: width, height: textView.frame.height))
-                container.size = NSSize(width: width, height: CGFloat.greatestFiniteMagnitude)
+                // The container sits inside the text view's inset, as width tracking would place it.
+                let containerWidth = max(0, width - textView.textContainerInset.width * 2)
+                container.size = NSSize(width: containerWidth, height: CGFloat.greatestFiniteMagnitude)
             }
         } else {
             scrollView.hasHorizontalScroller = true
@@ -211,21 +278,29 @@ public final class EditorController: NSObject {
         lineIndex = newIndex ?? LineIndex(text: text)
         textView.undoManager?.removeAllActions(withTarget: textView)
         highlighter?.reset()
+        for mirror in mirrors.allObjects {
+            mirror.lineIndex = lineIndex
+            mirror.highlighter?.reset()
+            mirror.refreshAfterEdit()
+        }
         let length = (text as NSString).length
         textView.setSelectedRange(NSRange(location: min(selection.location, length), length: 0))
         gutter?.updateThickness()
         gutter?.needsDisplay = true
+        if wrapsLines { rewrapAfterRetile() }
         updateCursor()
     }
 
     /// Call once the view is in a window: scrolls the restored selection into view and focuses the text.
-    public func didAttach() {
+    /// Call once the view is in a window. `takeFocus` is false for the unfocused pane of a split.
+    public func didAttach(takeFocus: Bool = true) {
         applyWrap()
         if let pending = pendingSelection {
             textView.scrollRangeToVisible(pending)
             pendingSelection = nil
         }
-        textView.window?.makeFirstResponder(textView)
+        if takeFocus { textView.window?.makeFirstResponder(textView) }
+        highlighter?.refreshVisible()
         gutter?.needsDisplay = true
     }
 
@@ -401,11 +476,21 @@ public final class EditorController: NSObject {
 
 extension EditorController: NSTextViewDelegate {
     public func textDidChange(_ notification: Notification) {
+        refreshAfterEdit()
+        // The other views of this text changed too.
+        let owner = source ?? self
+        for editor in [owner] + owner.mirrors.allObjects where editor !== self { editor.refreshAfterEdit() }
+        onTextChange?()
+    }
+
+    private func refreshAfterEdit() {
         highlighter?.refreshVisible()
+        let thickness = gutter?.ruleThickness
         gutter?.updateThickness()
+        // A wider gutter (line 100, 1,000…) narrows the text; let the scroll view retile first.
+        if wrapsLines, gutter?.ruleThickness != thickness { rewrapAfterRetile() }
         gutter?.needsDisplay = true
         updateCursor()
-        onTextChange?()
     }
 
     public func textViewDidChangeSelection(_ notification: Notification) {
@@ -430,5 +515,9 @@ extension EditorController: @MainActor NSTextStorageDelegate {
         }
         lineIndex.applyEdit(location: editedRange.location, oldLength: editedRange.length - delta, newLength: editedRange.length, newBreaks: breaks)
         highlighter?.noteEdit(at: editedRange.location, changeInLength: delta, editedLength: editedRange.length)
+        for mirror in mirrors.allObjects {
+            mirror.lineIndex = lineIndex
+            mirror.highlighter?.noteEdit(at: editedRange.location, changeInLength: delta, editedLength: editedRange.length)
+        }
     }
 }

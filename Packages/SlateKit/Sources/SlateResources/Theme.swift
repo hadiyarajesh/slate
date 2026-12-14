@@ -62,6 +62,8 @@ public enum Theme {
 
     public static let editorBackgroundColor = Color(nsColor: .textBackgroundColor)
     public static let tabBarBackground = Color.black.opacity(0.12)
+    public static let paneHeaderFill = Color.primary.opacity(0.03)
+    public static let paneHeaderFocusedFill = Color.primary.opacity(0.06)
     public static let tabDivider = Color.primary.opacity(0.14)
     public static let tabHoverFill = Color.primary.opacity(0.07)
     public static let tabCloseHoverFill = Color.primary.opacity(0.08)

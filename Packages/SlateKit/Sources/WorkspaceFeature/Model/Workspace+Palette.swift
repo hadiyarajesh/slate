@@ -85,6 +85,10 @@ extension Workspace {
                 self?.togglePreview(document)
             }
         }
+        add(isSplit ? Strings.Command.closeSplit : Strings.Command.splitEditor, Shortcuts.toggleSplit, enabled: hasTab) { [weak self] in
+            self?.toggleSplit()
+        }
+        add(Strings.Command.focusOtherPane, Shortcuts.focusOtherPane, enabled: isSplit) { [weak self] in self?.focusOtherPane() }
         add(settings.wrapLines ? Strings.Command.turnWordWrapOff : Strings.Command.turnWordWrapOn, Shortcuts.wordWrap) { [weak self] in self?.settings.wrapLines.toggle() }
         add(settings.showLineNumbers ? Strings.Command.hideLineNumbers : Strings.Command.showLineNumbers) { [weak self] in self?.settings.showLineNumbers.toggle() }
         add(settings.tabsOnTop ? Strings.Command.showTabsInSidebar : Strings.Command.showTabsOnTop, Shortcuts.toggleTabsPosition) { [weak self] in self?.settings.tabsOnTop.toggle() }

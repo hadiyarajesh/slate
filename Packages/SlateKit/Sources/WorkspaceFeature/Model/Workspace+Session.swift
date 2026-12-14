@@ -49,6 +49,9 @@ extension Workspace {
         let restoredSelection = snapshot.selectedTabID.flatMap { id in documents.first { $0.id == id }?.id }
         selectedID = restoredSelection ?? documents.first?.id
         if documents.isEmpty { newTab() }
+        if let otherID = snapshot.splitTabID, documents.contains(where: { $0.id == otherID }), selectedID != nil {
+            split = SplitState(otherID: otherID, focusIsRight: snapshot.splitFocusIsRight ?? true)
+        }
 
         // Load the visible tab first so the window fills in quickly.
         let ordered = toLoad.sorted { first, _ in first.0.id == selectedID }
@@ -125,6 +128,7 @@ extension Workspace {
     }
 
     func makeSnapshot() -> SessionSnapshot {
-        SessionSnapshot(tabs: documents.map { $0.record() }, selectedTabID: selectedID, recentFiles: recentFiles)
+        SessionSnapshot(tabs: documents.map { $0.record() }, selectedTabID: selectedID, recentFiles: recentFiles,
+                        splitTabID: split?.otherID, splitFocusIsRight: split?.focusIsRight)
     }
 }

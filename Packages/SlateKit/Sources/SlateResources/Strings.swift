@@ -4,6 +4,9 @@ import Foundation
 /// English text as the default. Menu and palette items for the same action share one constant.
 public enum Strings {
     public enum Command {
+        public static var splitEditor: String { String(localized: "command.splitEditor", defaultValue: "Split Editor", bundle: .module, comment: "View menu and palette: show two panes side by side") }
+        public static var closeSplit: String { String(localized: "command.closeSplit", defaultValue: "Close Split", bundle: .module, comment: "View menu and palette: back to one pane") }
+        public static var focusOtherPane: String { String(localized: "command.focusOtherPane", defaultValue: "Focus Other Pane", bundle: .module, comment: "View menu and palette: move the cursor to the other pane of a split") }
         public static var findInTabs: String { String(localized: "command.findInTabs", defaultValue: "Find in All Tabs…", bundle: .module, comment: "Edit > Find menu item") }
         public static var showPreview: String { String(localized: "command.showPreview", defaultValue: "Show Preview", bundle: .module, comment: "Menu and palette: render JSON or Markdown") }
         public static var showRawText: String { String(localized: "command.showRawText", defaultValue: "Show Raw Text", bundle: .module, comment: "Menu and palette: back to the text from the preview") }

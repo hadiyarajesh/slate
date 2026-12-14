@@ -8,6 +8,14 @@ public final class EditorTextView: NSTextView {
     var indentation: Indentation = .default
     var highlightsCurrentLine = true
     private var lastHighlightRect: NSRect?
+    /// Called when the view takes keyboard focus, so a split view knows which pane is active.
+    var onFocus: (() -> Void)?
+
+    public override func becomeFirstResponder() -> Bool {
+        let accepted = super.becomeFirstResponder()
+        if accepted { onFocus?() }
+        return accepted
+    }
 
     // MARK: Current line
 

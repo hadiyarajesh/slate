@@ -7,11 +7,17 @@ public struct SessionSnapshot: Codable, Sendable, Equatable {
     public var tabs: [TabRecord]
     public var selectedTabID: UUID?
     public var recentFiles: [RecentFile]
+    /// The tab in the unfocused pane of a split, and which side has focus.
+    public var splitTabID: UUID?
+    public var splitFocusIsRight: Bool?
 
-    public init(tabs: [TabRecord] = [], selectedTabID: UUID? = nil, recentFiles: [RecentFile] = []) {
+    public init(tabs: [TabRecord] = [], selectedTabID: UUID? = nil, recentFiles: [RecentFile] = [],
+                splitTabID: UUID? = nil, splitFocusIsRight: Bool? = nil) {
         self.tabs = tabs
         self.selectedTabID = selectedTabID
         self.recentFiles = recentFiles
+        self.splitTabID = splitTabID
+        self.splitFocusIsRight = splitFocusIsRight
     }
 }
 

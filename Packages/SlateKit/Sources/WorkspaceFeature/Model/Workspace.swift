@@ -17,6 +17,8 @@ public final class Workspace {
     public let settings: AppSettings
     public let find = FindModel()
     public var palette: PaletteRequest?
+    /// Set while the window is split into two panes.
+    public internal(set) var split: SplitState?
     public internal(set) var recentFiles: [RecentFile] = []
 
     @ObservationIgnored let store: SessionStore
@@ -40,7 +42,12 @@ public final class Workspace {
         return documents.first { $0.id == selectedID }
     }
 
-    public var selectedEditor: EditorController? { selected.map(editor(for:)) }
+    /// The editor of the focused pane.
+    public var selectedEditor: EditorController? {
+        guard let selected else { return nil }
+        if focusedPane == .right, documentID(in: .left) == selected.id { return mirror(for: selected) }
+        return editor(for: selected)
+    }
 
     // MARK: Tabs
 
@@ -165,8 +172,11 @@ public final class Workspace {
 
         let wasSelected = document.id == selectedID
         documents.remove(at: index)
+        splitDidRemove(document.id)
         if find.isVisible, wasSelected { find.attach(nil) }
         document.stopAccessing()
+        document.mirror?.detachMirror()
+        document.mirror = nil
         document.editor = nil
         let id = document.id
         let store = store
@@ -231,6 +241,11 @@ public final class Workspace {
             self.textDidChange(in: document)
         }
         editor.onSelectionChange = { [weak self] in self?.scheduleSnapshot() }
+        editor.onFocus = { [weak self, weak document] in
+            guard let self, let document else { return }
+            // With one tab in both panes, this editor is the left one; the right one is a mirror.
+            if self.documentID(in: .left) == document.id { self.focus(.left) } else if self.documentID(in: .right) == document.id { self.focus(.right) }
+        }
         document.editor = editor
         document.detectLanguage()
         editor.setLanguage(document.language)
@@ -239,11 +254,12 @@ public final class Workspace {
 
     private func selectionDidChange() {
         palette = nil
-        guard let selected else {
+        dropUnusedMirrors()
+        guard selected != nil else {
             find.attach(nil)
             return
         }
-        find.attach(editor(for: selected))
+        find.attach(selectedEditor)
         scheduleSnapshot()
     }
 

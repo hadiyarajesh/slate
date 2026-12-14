@@ -42,7 +42,7 @@ enum DebugHooks {
 
     // MARK: Demo scenes
 
-    /// `SLATE_DEMO_SCENE` = editor (default), find, palette, switcher, settings, preview, findtabs or start.
+    /// `SLATE_DEMO_SCENE` = editor (default), find, palette, switcher, settings, preview, findtabs, split or start.
     /// `SLATE_DEMO_TAB` = index of the tab to select.
     private static func runDemo(_ workspace: Workspace) {
         if environment["SLATE_DEMO_SCENE"] == "start" { return runStartDemo(workspace) }
@@ -116,6 +116,25 @@ enum DebugHooks {
                 }
             case "settings": openSettings()
             case "preview": if let document = workspace.selected { workspace.togglePreview(document) }
+            case "split":
+                // SLATE_DEMO_SPLIT_TAB = the tab to show in the left pane; default: the same tab in both.
+                workspace.openSplit()
+                if let other = Int(environment["SLATE_DEMO_SPLIT_TAB"] ?? ""), workspace.documents.indices.contains(other) {
+                    workspace.focus(.left)
+                    workspace.select(workspace.documents[other])
+                }
+                // SLATE_DEMO_SPLIT_STEP: one more step after 1.5 s (close, focus, preview or find).
+                if let step = environment["SLATE_DEMO_SPLIT_STEP"] {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                        switch step {
+                        case "close": workspace.closeSplit()
+                        case "focus": workspace.focusOtherPane()
+                        case "preview": if let document = workspace.selected { workspace.togglePreview(document) }
+                        case "find": workspace.showFind(replace: false)
+                        default: break
+                        }
+                    }
+                }
             default: break
             }
             NSLog("DEBUGSTEP scene ready")

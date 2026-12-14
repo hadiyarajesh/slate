@@ -53,6 +53,8 @@ public enum Shortcuts {
     public static let commandPalette = AppShortcut("p", [.command, .shift], display: "⇧⌘P")
     public static let goToTab = AppShortcut("p", display: "⌘P")
     public static let togglePreview = AppShortcut("p", [.command, .option], display: "⌥⌘P")
+    public static let toggleSplit = AppShortcut("\\", display: "⌘\\")
+    public static let focusOtherPane = AppShortcut("\\", [.command, .option], display: "⌥⌘\\")
     public static let wordWrap = AppShortcut("l", [.command, .option], display: "⌥⌘L")
     public static let zoomIn = AppShortcut("=", display: "⌘+")
     public static let zoomOut = AppShortcut("-", display: "⌘−")

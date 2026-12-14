@@ -100,7 +100,7 @@ public struct WorkspaceView: View {
     }
 }
 
-/// Editor plus everything floating over it, and the status bar below.
+/// The editor (or two, when split) with everything floating over it, and the status bar below.
 struct EditorArea: View {
     @Bindable var workspace: Workspace
 
@@ -109,41 +109,178 @@ struct EditorArea: View {
             if workspace.settings.tabsOnTop && !workspace.documents.isEmpty {
                 TabStrip(workspace: workspace)
             }
-            ZStack(alignment: .topTrailing) {
-                if let document = workspace.selected, let kind = document.previewKind, document.isPreviewing {
-                    PreviewView(kind: kind, revision: document.previewRevision,
-                                text: { [workspace] in workspace.editor(for: document).text },
-                                showProblem: { [workspace] offset in workspace.showInText(document, at: offset) })
-                        .id(document.id)
-                } else if let document = workspace.selected {
-                    EditorHost(workspace: workspace, document: document)
-                        .overlay {
-                            if document.isLoading {
-                                ProgressView().controlSize(.large)
-                                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                    .background(Theme.editorBackgroundColor)
-                            }
-                        }
-                    VStack(alignment: .trailing, spacing: 8) {
-                        if document.changedOnDisk {
-                            DiskChangeBanner(workspace: workspace, document: document)
-                        }
-                        if workspace.find.isVisible {
-                            FindBar(model: workspace.find)
-                        }
-                    }
-                    .padding(.top, 8)
-                    .padding(.horizontal, 14)
-                    .animation(.snappy(duration: 0.2), value: workspace.find.isVisible)
-                } else {
-                    EmptyWorkspaceView(workspace: workspace)
+            if workspace.selected == nil {
+                EmptyWorkspaceView(workspace: workspace)
+            } else {
+                // One structure with or without a split, so the left pane keeps its views. AppKit
+                // views can't be shared: a replaced pane that updates late would take its editor back.
+                SplitPanes(isSplit: workspace.isSplit) {
+                    PaneView(workspace: workspace, pane: .left)
+                } right: {
+                    PaneView(workspace: workspace, pane: .right)
                 }
             }
-            if let document = workspace.selected {
-                StatusBar(workspace: workspace, document: document, editor: workspace.editor(for: document))
+            if let document = workspace.selected, let editor = workspace.selectedEditor {
+                StatusBar(workspace: workspace, document: document, editor: editor)
             }
         }
         .background(Theme.editorBackgroundColor)
+    }
+}
+
+/// Two panes with a draggable divider. The left pane stays the same view with or without the
+/// right one; the split opens at half and half, and double-clicking the divider evens it out again.
+struct SplitPanes<Left: View, Right: View>: View {
+    let isSplit: Bool
+    @ViewBuilder let left: Left
+    @ViewBuilder let right: Right
+    @State private var fraction: CGFloat = 0.5
+    @State private var dragStart: CGFloat?
+    private let minimumWidth: CGFloat = 220
+    private let dividerWidth: CGFloat = 1
+
+    var body: some View {
+        GeometryReader { proxy in
+            let total = proxy.size.width
+            let leftWidth = isSplit ? clampedLeftWidth(total: total) : total
+            HStack(spacing: 0) {
+                left.frame(width: leftWidth)
+                if isSplit {
+                    divider(total: total)
+                    right.frame(maxWidth: .infinity)
+                }
+            }
+        }
+        .onChange(of: isSplit) { if isSplit { fraction = 0.5 } }
+    }
+
+    private func clampedLeftWidth(total: CGFloat) -> CGFloat {
+        let available = total - dividerWidth
+        guard available > minimumWidth * 2 else { return max(0, available / 2) }
+        return min(max(available * fraction, minimumWidth), available - minimumWidth)
+    }
+
+    private func divider(total: CGFloat) -> some View {
+        Rectangle()
+            .fill(Theme.tabDivider)
+            .frame(width: dividerWidth)
+            .frame(maxHeight: .infinity)
+            .overlay {
+                // A wider, invisible grab area centred on the line.
+                Color.clear
+                    .frame(width: 9)
+                    .contentShape(.rect)
+                    .onHover { inside in
+                        if inside { NSCursor.columnResize.push() } else { NSCursor.pop() }
+                    }
+                    .gesture(
+                        DragGesture(minimumDistance: 1, coordinateSpace: .global)
+                            .onChanged { value in
+                                let available = max(1, total - dividerWidth)
+                                let start = dragStart ?? fraction
+                                if dragStart == nil { dragStart = start }
+                                fraction = start + value.translation.width / available
+                            }
+                            .onEnded { _ in
+                                dragStart = nil
+                                let available = max(1, total - dividerWidth)
+                                fraction = clampedLeftWidth(total: total) / available
+                            }
+                    )
+                    .onTapGesture(count: 2) { fraction = 0.5 }
+            }
+            .zIndex(1)
+    }
+}
+
+/// One side of the editor area: the tab's text or preview, with find and banners in the
+/// focused pane, and a small header naming the tab when the window is split.
+struct PaneView: View {
+    @Bindable var workspace: Workspace
+    let pane: Pane
+
+    var body: some View {
+        if let document = workspace.document(in: pane), let editor = workspace.editor(in: pane) {
+            let isFocused = workspace.focusedPane == pane
+            VStack(spacing: 0) {
+                if workspace.isSplit {
+                    PaneHeader(workspace: workspace, document: document, pane: pane, isFocused: isFocused)
+                }
+                ZStack(alignment: .topTrailing) {
+                    if let kind = document.previewKind, document.isPreviewing {
+                        PreviewView(kind: kind, revision: document.previewRevision,
+                                    text: { [editor] in editor.text },
+                                    showProblem: { [workspace] offset in workspace.showInText(document, at: offset) })
+                            .id(document.id)
+                            .simultaneousGesture(TapGesture().onEnded { workspace.focus(pane) })
+                    } else {
+                        EditorHost(editor: editor, isFocused: isFocused)
+                            .overlay {
+                                if document.isLoading {
+                                    ProgressView().controlSize(.large)
+                                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                        .background(Theme.editorBackgroundColor)
+                                }
+                            }
+                    }
+                    if isFocused {
+                        VStack(alignment: .trailing, spacing: 8) {
+                            if document.changedOnDisk {
+                                DiskChangeBanner(workspace: workspace, document: document)
+                            }
+                            if workspace.find.isVisible {
+                                FindBar(model: workspace.find)
+                            }
+                        }
+                        .padding(.top, 8)
+                        .padding(.horizontal, 14)
+                        .animation(.snappy(duration: 0.2), value: workspace.find.isVisible)
+                    }
+                }
+            }
+            .frame(minWidth: 220)
+        }
+    }
+}
+
+/// Names the tab in each pane of a split; the right pane's header can close the split.
+struct PaneHeader: View {
+    let workspace: Workspace
+    let document: Document
+    let pane: Pane
+    let isFocused: Bool
+    @State private var isHoveringClose = false
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if document.isDirty {
+                Circle().fill(Theme.unsavedDot).frame(width: 6, height: 6)
+            }
+            Text(document.displayName)
+                .font(.system(size: 12, weight: isFocused ? .semibold : .regular))
+                .foregroundStyle(isFocused ? .primary : .secondary)
+                .lineLimit(1)
+                .truncationMode(.middle)
+            Spacer(minLength: 8)
+            if pane == .right {
+                Button { workspace.closeSplit() } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 18, height: 18)
+                        .background(isHoveringClose ? Theme.tabCloseHoverFill : .clear, in: .rect(cornerRadius: 5))
+                }
+                .buttonStyle(.plain)
+                .onHover { isHoveringClose = $0 }
+                .help(Strings.Command.withShortcut(Strings.Command.closeSplit, Shortcuts.toggleSplit.display))
+            }
+        }
+        .padding(.horizontal, 12)
+        .frame(height: 28)
+        .background(isFocused ? Theme.paneHeaderFocusedFill : Theme.paneHeaderFill)
+        .overlay(alignment: .bottom) { Rectangle().fill(Theme.tabDivider).frame(height: 1) }
+        .contentShape(.rect)
+        .onTapGesture { workspace.focus(pane) }
     }
 }
 

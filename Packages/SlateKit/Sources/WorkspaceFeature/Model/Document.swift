@@ -32,6 +32,8 @@ public final class Document: Identifiable {
     @ObservationIgnored var fileModificationDate: Date?
     @ObservationIgnored var isAccessingSecurityScope = false
     @ObservationIgnored var editor: EditorController?
+    /// A second view of this tab's text while it fills both sides of a split.
+    @ObservationIgnored var mirror: EditorController?
     @ObservationIgnored var pendingText: String?
     @ObservationIgnored var pendingLineIndex: LineIndex?
     @ObservationIgnored var pendingSelection = NSRange(location: 0, length: 0)

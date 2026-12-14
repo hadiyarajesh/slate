@@ -205,6 +205,18 @@
         }
       }
     },
+    "command.closeSplit" : {
+      "comment" : "View menu and palette: back to one pane",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Close Split"
+          }
+        }
+      }
+    },
     "command.closeTab" : {
       "comment" : "Close the selected tab",
       "extractionState" : "extracted_with_value",
@@ -369,6 +381,18 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Find Previous"
+          }
+        }
+      }
+    },
+    "command.focusOtherPane" : {
+      "comment" : "View menu and palette: move the cursor to the other pane of a split",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Focus Other Pane"
           }
         }
       }
@@ -741,6 +765,18 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Show Tabs on Top"
+          }
+        }
+      }
+    },
+    "command.splitEditor" : {
+      "comment" : "View menu and palette: show two panes side by side",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Split Editor"
           }
         }
       }

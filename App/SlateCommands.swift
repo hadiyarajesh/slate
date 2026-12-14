@@ -110,6 +110,13 @@ struct SlateCommands: Commands {
             }
             .keyboardShortcut(Shortcuts.togglePreview)
             .disabled(workspace.selected?.previewKind == nil)
+            Button(workspace.isSplit ? Strings.Command.closeSplit : Strings.Command.splitEditor) { workspace.toggleSplit() }
+                .keyboardShortcut(Shortcuts.toggleSplit)
+                .disabled(workspace.selected == nil)
+            Button(Strings.Command.focusOtherPane) { workspace.focusOtherPane() }
+                .keyboardShortcut(Shortcuts.focusOtherPane)
+                .disabled(!workspace.isSplit)
+            Divider()
             Toggle(Strings.Command.tabsOnTop, isOn: binding(\.tabsOnTop))
             Toggle(Strings.Command.wordWrap, isOn: binding(\.wrapLines))
                 .keyboardShortcut(Shortcuts.wordWrap)

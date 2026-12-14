@@ -33,6 +33,22 @@ import SlateCore
         #expect(store.loadBuffer(drop) == nil)
     }
 
+    @Test func roundTripsSplit() throws {
+        let store = makeStore()
+        let left = UUID(), right = UUID()
+        let snapshot = SessionSnapshot(tabs: [], selectedTabID: right, splitTabID: left, splitFocusIsRight: true)
+        try store.saveSnapshot(snapshot)
+        #expect(store.loadSnapshot() == snapshot)
+    }
+
+    /// Sessions saved before split view have no split keys and must still load.
+    @Test func decodesSnapshotWithoutSplit() throws {
+        let json = #"{"version":1,"tabs":[],"recentFiles":[]}"#
+        let snapshot = try JSONDecoder().decode(SessionSnapshot.self, from: Data(json.utf8))
+        #expect(snapshot.splitTabID == nil)
+        #expect(snapshot.splitFocusIsRight == nil)
+    }
+
     @Test func missingSnapshotIsNil() {
         #expect(makeStore().loadSnapshot() == nil)
     }
