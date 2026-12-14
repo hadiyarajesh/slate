@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
         return Workspace()
     }()
+    let updater = Updater()
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         // Restore before Finder open events arrive, so opened files join the restored tabs.

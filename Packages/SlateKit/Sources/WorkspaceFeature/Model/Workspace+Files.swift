@@ -95,6 +95,7 @@ extension Workspace {
                 document.pendingText = decoded.text
                 document.pendingLineIndex = index
             }
+            refreshLanguage(document)
             let id = document.id
             let store = store
             ioQueue.async { store.removeBuffer(id) }
@@ -132,6 +133,7 @@ extension Workspace {
         guard write(document, to: url) else { return false }
         document.bookmark = Self.makeBookmark(for: url)
         noteRecent(url, bookmark: document.bookmark)
+        refreshLanguage(document)
         scheduleSnapshot()
         return true
     }

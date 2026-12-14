@@ -67,6 +67,8 @@ public final class EditorController: NSObject {
         scrollView.hasVerticalRuler = true
         scrollView.rulersVisible = settings.showLineNumbers
 
+        highlighter = SyntaxHighlighter(textView: textView, lineIndex: { [unowned self] in self.lineIndex })
+
         applyWrap()
         let clamped = NSRange(location: min(selection.location, nsText.length), length: min(selection.length, max(0, nsText.length - selection.location)))
         textView.setSelectedRange(clamped)
@@ -78,6 +80,14 @@ public final class EditorController: NSObject {
     }
 
     private var gutter: LineNumberRulerView?
+    private var highlighter: SyntaxHighlighter?
+
+    /// The language being colored, or nil for plain text (including files too long to color).
+    public var language: SyntaxLanguage? { highlighter?.language }
+
+    public func setLanguage(_ language: SyntaxLanguage?) {
+        highlighter?.setLanguage(language)
+    }
 
     private func configure(textView: EditorTextView, scrollView: NSScrollView) {
         textView.delegate = self
@@ -138,6 +148,7 @@ public final class EditorController: NSObject {
         contentStorage.performEditingTransaction {
             storage.addAttributes(attributes, range: NSRange(location: 0, length: storage.length))
         }
+        highlighter?.reset()   // the base attributes include the plain text color
     }
 
     // MARK: Settings
@@ -198,6 +209,7 @@ public final class EditorController: NSObject {
         contentStorage.textStorage?.delegate = self
         lineIndex = LineIndex(string: text as NSString)
         textView.undoManager?.removeAllActions(withTarget: textView)
+        highlighter?.reset()
         let length = (text as NSString).length
         textView.setSelectedRange(NSRange(location: min(selection.location, length), length: 0))
         gutter?.updateThickness()
@@ -350,12 +362,14 @@ public final class EditorController: NSObject {
     }
 
     @objc private func viewDidScroll(_ note: Notification) {
+        highlighter?.refreshVisible()
         gutter?.needsDisplay = true
     }
 }
 
 extension EditorController: NSTextViewDelegate {
     public func textDidChange(_ notification: Notification) {
+        highlighter?.refreshVisible()
         gutter?.updateThickness()
         gutter?.needsDisplay = true
         updateCursor()
@@ -383,5 +397,6 @@ extension EditorController: @MainActor NSTextStorageDelegate {
             location = found.location + 1
         }
         lineIndex.applyEdit(location: editedRange.location, oldLength: editedRange.length - delta, newLength: editedRange.length, newBreaks: breaks)
+        highlighter?.noteEdit(at: editedRange.location, changeInLength: delta, editedLength: editedRange.length)
     }
 }

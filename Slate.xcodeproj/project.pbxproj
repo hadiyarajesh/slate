@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		06B316E1DACF6DFA239F39D4 /* SlateResources in Frameworks */ = {isa = PBXBuildFile; productRef = 5F58060557CF6AC69AB89FA2 /* SlateResources */; };
+		400E6AAF58537E2EF351B385 /* Updater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6556D71F45C4F6193FD32B68 /* Updater.swift */; };
+		46971A2142727CD97173FAB0 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 8EB2F00FE926F8753D0A33A2 /* Sparkle */; };
 		5222B71C6C3A9C5CFA34C389 /* WorkspaceFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 0CAE70D944CC459FFCA5F54C /* WorkspaceFeature */; };
 		88DD3A1DABAE2A29FA8D8EBB /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 6338428580422CA1AA1436ED /* AppIcon.icon */; };
 		8905731DEA9933DFD91CAC9A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7E4FAB4751632BF55CF41A4C /* Assets.xcassets */; };
@@ -20,6 +22,7 @@
 /* Begin PBXFileReference section */
 		47B299E619F8AD818FF9D1B6 /* SlateKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SlateKit; path = Packages/SlateKit; sourceTree = SOURCE_ROOT; };
 		6338428580422CA1AA1436ED /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		6556D71F45C4F6193FD32B68 /* Updater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updater.swift; sourceTree = "<group>"; };
 		69434530C02638FBC9321E58 /* DebugHooks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugHooks.swift; sourceTree = "<group>"; };
 		7E4FAB4751632BF55CF41A4C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9CCE8F492B69D2F59B1E1718 /* SlateApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlateApp.swift; sourceTree = "<group>"; };
@@ -37,6 +40,7 @@
 			files = (
 				5222B71C6C3A9C5CFA34C389 /* WorkspaceFeature in Frameworks */,
 				06B316E1DACF6DFA239F39D4 /* SlateResources in Frameworks */,
+				46971A2142727CD97173FAB0 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -54,6 +58,7 @@
 				9F4040C4310A3CCA4E1F3CCC /* Slate.entitlements */,
 				9CCE8F492B69D2F59B1E1718 /* SlateApp.swift */,
 				FAF3089E6C42D04669F55D36 /* SlateCommands.swift */,
+				6556D71F45C4F6193FD32B68 /* Updater.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -102,6 +107,7 @@
 			packageProductDependencies = (
 				0CAE70D944CC459FFCA5F54C /* WorkspaceFeature */,
 				5F58060557CF6AC69AB89FA2 /* SlateResources */,
+				8EB2F00FE926F8753D0A33A2 /* Sparkle */,
 			);
 			productName = Slate;
 			productReference = D894A56720A4907256863B27 /* Slate.app */;
@@ -132,6 +138,7 @@
 			mainGroup = C384DC61A897486BC401B696;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				5F402EBF7CFC836B6DE6A396 /* XCRemoteSwiftPackageReference "Sparkle" */,
 				7C605FF8F3EC28A51DC61E6F /* XCLocalSwiftPackageReference "Packages/SlateKit" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -165,6 +172,7 @@
 				9D77B21A99B249A4A80DE09B /* DebugHooks.swift in Sources */,
 				99E6C6561EE0B709E78FDDCF /* SlateApp.swift in Sources */,
 				E42D878816B274E441E77A51 /* SlateCommands.swift in Sources */,
+				400E6AAF58537E2EF351B385 /* Updater.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -374,6 +382,17 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		5F402EBF7CFC836B6DE6A396 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.11.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
 		0CAE70D944CC459FFCA5F54C /* WorkspaceFeature */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -382,6 +401,11 @@
 		5F58060557CF6AC69AB89FA2 /* SlateResources */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = SlateResources;
+		};
+		8EB2F00FE926F8753D0A33A2 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5F402EBF7CFC836B6DE6A396 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -48,8 +48,35 @@ enum DebugHooks {
         if environment["SLATE_DEMO_SCENE"] == "start" { return runStartDemo(workspace) }
         if environment["SLATE_DEMO_SCENE"] == "promo" { Task { await PromoScript(workspace: workspace).run() }; return }
         if environment["SLATE_DEMO_SCENE"] == "restore" { return PromoScript.placeWindow() }
-        if workspace.documents.count <= 1 {
+        if let folder = environment["SLATE_DEMO_OPEN"] {
+            // Opens every file in <sandbox tmp>/<folder>, in name order, e.g. one sample per language.
+            let directory = FileManager.default.temporaryDirectory.appending(path: folder)
+            let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
+            workspace.open(files.sorted { $0.lastPathComponent < $1.lastPathComponent })
+        } else if workspace.documents.count <= 1 {
             for text in DemoContent.tabs { workspace.newTab(text: text) }
+        }
+        if let name = environment["SLATE_DEMO_SNAPSHOT"] {
+            // Draws the window into <sandbox tmp>/<name>.png after a few seconds. Unlike screen
+            // capture, this works while the screen is locked.
+            Task {
+                try? await Task.sleep(for: .seconds(Double(environment["SLATE_DEMO_SNAPSHOT_DELAY"] ?? "") ?? 3.5))
+                guard let view = NSApp.windows.first(where: { $0.identifier?.rawValue.hasPrefix("main") == true })?.contentView?.superview,
+                      let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+                view.cacheDisplay(in: view.bounds, to: rep)
+                let url = FileManager.default.temporaryDirectory.appending(path: "\(name).png")
+                try? rep.representation(using: .png, properties: [:])?.write(to: url)
+                NSLog("DEBUGSTEP snapshot \(url.path)")
+            }
+        }
+        if let typed = environment["SLATE_DEMO_TYPE"] {
+            // Types at the start of the selected tab after a moment, to check how edits recolor.
+            Task {
+                try? await Task.sleep(for: .seconds(2))
+                guard let editor = workspace.selectedEditor else { return }
+                editor.selection = NSRange(location: 0, length: 0)
+                editor.textView.insertText(typed.replacingOccurrences(of: "\\n", with: "\n"), replacementRange: NSRange(location: 0, length: 0))
+            }
         }
         let index = Int(environment["SLATE_DEMO_TAB"] ?? "") ?? 0
         if workspace.documents.indices.contains(index) { workspace.select(workspace.documents[index]) }

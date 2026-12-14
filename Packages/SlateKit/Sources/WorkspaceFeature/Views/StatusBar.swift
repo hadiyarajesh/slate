@@ -41,8 +41,12 @@ struct StatusBar: View {
                 selection: document.lineEnding
             ) { workspace.setLineEnding($0, for: document) }
 
-            Text(document.kindName)
-                .padding(.horizontal, 7)
+            StatusPicker(
+                title: document.language?.displayName ?? document.kindName,
+                header: Strings.StatusBar.languageHeader,
+                options: [(LanguageChoice.plain, Strings.StatusBar.plainText)] + SyntaxLanguage.allCases.map { (LanguageChoice.language($0), $0.displayName) },
+                selection: document.language.map(LanguageChoice.language) ?? .plain
+            ) { workspace.setLanguageChoice($0, for: document) }
         }
         .font(.system(size: 11.5))
         .foregroundStyle(.secondary)

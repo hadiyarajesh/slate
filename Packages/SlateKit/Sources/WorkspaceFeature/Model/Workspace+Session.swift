@@ -20,6 +20,8 @@ extension Workspace {
             document.indentation = record.indentation
             document.pendingSelection = NSRange(location: record.selectionLocation, length: record.selectionLength)
             document.fileModificationDate = record.fileModificationDate
+            document.languageChoice = LanguageChoice(recordValue: record.language)
+            document.isPinned = record.isPinned ?? false
 
             var url: URL?
             if let bookmark = record.bookmark, let (resolved, fresh) = Self.resolveBookmark(bookmark) {

@@ -57,6 +57,7 @@ public enum Strings {
         public static func convertLineEndings(_ ending: String) -> String {
             String(localized: "command.convertLineEndings", defaultValue: "Convert Line Endings to \(ending)", bundle: .module, comment: "Command palette; ending is LF or CRLF")
         }
+        public static var checkForUpdates: String { String(localized: "command.checkForUpdates", defaultValue: "Check for Updates…", bundle: .module, comment: "App menu item") }
         public static var revealInFinder: String { String(localized: "command.revealInFinder", defaultValue: "Reveal in Finder", bundle: .module, comment: "Show the file in Finder") }
         public static var copyFilePath: String { String(localized: "command.copyFilePath", defaultValue: "Copy File Path", bundle: .module, comment: "Command palette") }
         public static var copyPath: String { String(localized: "command.copyPath", defaultValue: "Copy Path", bundle: .module, comment: "Tab context menu") }
@@ -123,6 +124,7 @@ public enum Strings {
         public static var largeFileNote: String { String(localized: "statusBar.largeFileNote", defaultValue: "· Word wrap is off for large files", bundle: .module, comment: "Shown next to the cursor position in large files") }
         public static var indentationHeader: String { String(localized: "statusBar.indentationHeader", defaultValue: "Indentation", bundle: .module, comment: "Popover title") }
         public static var encodingHeader: String { String(localized: "statusBar.encodingHeader", defaultValue: "Save with Encoding", bundle: .module, comment: "Popover title") }
+        public static var languageHeader: String { String(localized: "statusBar.languageHeader", defaultValue: "Syntax Coloring", bundle: .module, comment: "Popover title for the language picker") }
         public static var lineEndingsHeader: String { String(localized: "statusBar.lineEndingsHeader", defaultValue: "Line Endings", bundle: .module, comment: "Popover title") }
         public static func tabsWidth(_ width: Int) -> String {
             String(localized: "statusBar.tabsWidth", defaultValue: "Tabs: \(width)", bundle: .module, comment: "Indentation by tabs")
@@ -151,6 +153,11 @@ public enum Strings {
         }
     }
 
+    public enum Language {
+        public static var shell: String { String(localized: "language.shell", defaultValue: "Shell", bundle: .module, comment: "Language name: shell scripts") }
+        public static var log: String { String(localized: "language.log", defaultValue: "Log", bundle: .module, comment: "Language name: log files") }
+    }
+
     public enum Settings {
         public static var appearance: String { String(localized: "settings.appearance", defaultValue: "Appearance", bundle: .module, comment: "Settings picker: light or dark mode") }
         public static var appearanceSystem: String { String(localized: "settings.appearanceSystem", defaultValue: "System", bundle: .module, comment: "Appearance choice: follow macOS") }
@@ -169,6 +176,8 @@ public enum Strings {
         public static var tabs: String { String(localized: "settings.tabs", defaultValue: "Tabs", bundle: .module, comment: "Settings picker") }
         public static var tabsInSidebar: String { String(localized: "settings.tabsInSidebar", defaultValue: "In the sidebar", bundle: .module, comment: "Settings choice") }
         public static var tabsAlongTop: String { String(localized: "settings.tabsAlongTop", defaultValue: "Along the top", bundle: .module, comment: "Settings choice") }
+        public static var updatesSection: String { String(localized: "settings.updatesSection", defaultValue: "Updates", bundle: .module, comment: "Settings section") }
+        public static var checkAutomatically: String { String(localized: "settings.checkAutomatically", defaultValue: "Check for updates automatically", bundle: .module, comment: "Settings toggle") }
         public static func autosaveNote(_ appName: String) -> String {
             String(localized: "settings.autosaveNote", defaultValue: "Unsaved tabs are saved automatically and come back when you reopen \(appName).", bundle: .module, comment: "Settings footnote")
         }

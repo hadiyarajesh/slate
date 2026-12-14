@@ -189,6 +189,7 @@ public final class Workspace {
         document.encoding = closed.record.encoding
         document.lineEnding = closed.record.lineEnding
         document.indentation = closed.record.indentation
+        document.languageChoice = LanguageChoice(recordValue: closed.record.language)
         document.pendingSelection = NSRange(location: closed.record.selectionLocation, length: closed.record.selectionLength)
         document.fileURL = closed.url
         document.bookmark = closed.record.bookmark
@@ -228,6 +229,8 @@ public final class Workspace {
         }
         editor.onSelectionChange = { [weak self] in self?.scheduleSnapshot() }
         document.editor = editor
+        document.detectLanguage()
+        editor.setLanguage(document.language)
         return editor
     }
 
@@ -244,6 +247,9 @@ public final class Workspace {
     func textDidChange(in document: Document) {
         if !document.isDirty { document.isDirty = true }
         document.refreshUntitledTitle()
+        if document.fileURL == nil || document.detectedLanguage == nil, document.detectLanguage() {
+            document.editor?.setLanguage(document.language)
+        }
         markBufferDirty(document)
         if document.id == selectedID, find.isVisible {
             find.textDidChange()
@@ -279,6 +285,18 @@ public final class Workspace {
         }
         document.encoding = encoding
         markEdited(document)
+    }
+
+    public func setLanguageChoice(_ choice: LanguageChoice, for document: Document) {
+        document.languageChoice = choice
+        document.editor?.setLanguage(document.language)
+        scheduleSnapshot()
+    }
+
+    /// Re-detects after the file name or text changed wholesale (open, reload, Save As).
+    func refreshLanguage(_ document: Document) {
+        document.detectLanguage()
+        document.editor?.setLanguage(document.language)
     }
 
     private func markEdited(_ document: Document) {

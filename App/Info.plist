@@ -42,5 +42,15 @@
 	<string>public.app-category.developer-tools</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>© 2027 Rajesh Hadiya</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUEnableDownloaderService</key>
+	<true/>
+	<key>SUEnableInstallerLauncherService</key>
+	<true/>
+	<key>SUFeedURL</key>
+	<string>https://github.com/hadiyarajesh/slate/releases/latest/download/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>CyMekJuEbQZtVk8FzGKjH9UgIlvGzpJDEy935QnPU0A=</string>
 </dict>
 </plist>

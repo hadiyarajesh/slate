@@ -5,9 +5,12 @@ import SlateResources
 
 public struct SettingsView: View {
     @Bindable var settings: AppSettings
+    /// Set by builds that update themselves; nil hides the Updates section.
+    private let automaticUpdates: Binding<Bool>?
 
-    public init(settings: AppSettings) {
+    public init(settings: AppSettings, automaticUpdates: Binding<Bool>? = nil) {
         self.settings = settings
+        self.automaticUpdates = automaticUpdates
     }
 
     /// Common sizes for quick jumps; ⌘+ and ⌘− still step by one point, so the current size is
@@ -48,6 +51,11 @@ public struct SettingsView: View {
                     Text(Strings.Settings.tabsAlongTop).tag(true)
                 }
                 .pickerStyle(.radioGroup)
+            }
+            if let automaticUpdates {
+                Section(Strings.Settings.updatesSection) {
+                    Toggle(Strings.Settings.checkAutomatically, isOn: automaticUpdates)
+                }
             }
             Section {
                 Text(Strings.Settings.autosaveNote(AppInfo.name))

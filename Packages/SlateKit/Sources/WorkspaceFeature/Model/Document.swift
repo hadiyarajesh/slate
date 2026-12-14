@@ -18,6 +18,10 @@ public final class Document: Identifiable {
     public internal(set) var untitledTitle = Strings.Tabs.untitled
     public internal(set) var isLoading = false
     public internal(set) var changedOnDisk = false
+    public internal(set) var languageChoice: LanguageChoice = .automatic
+    /// What the text looks like, from its file name or, failing that, its first lines.
+    public internal(set) var detectedLanguage: SyntaxLanguage?
+    public internal(set) var isPinned = false
 
     @ObservationIgnored var bookmark: Data?
     @ObservationIgnored var fileModificationDate: Date?
@@ -34,6 +38,32 @@ public final class Document: Identifiable {
     public var displayName: String { fileURL?.lastPathComponent ?? untitledTitle }
 
     public var kindName: String { FileKind.displayName(for: fileURL) }
+
+    /// The language colored in the editor, if any.
+    public var language: SyntaxLanguage? {
+        switch languageChoice {
+        case .automatic: detectedLanguage
+        case .plain: nil
+        case .language(let language): language
+        }
+    }
+
+    /// Re-detects the language; returns true if it changed.
+    @discardableResult
+    func detectLanguage() -> Bool {
+        let detected = fileURL.flatMap { SyntaxLanguage.forFileName($0.lastPathComponent) } ?? SyntaxLanguage.sniff(textPrefix(4000))
+        guard detected != detectedLanguage else { return false }
+        detectedLanguage = detected
+        return true
+    }
+
+    /// The start of the text, without copying the rest of it.
+    func textPrefix(_ length: Int) -> String {
+        if let storage = editor?.textView.textStorage?.mutableString {
+            return storage.substring(to: min(length, storage.length))
+        }
+        return String((pendingText ?? "").prefix(length))
+    }
 
     /// Short badge text for the tab list, e.g. "MD", "JSON".
     public var badge: String {
@@ -72,7 +102,8 @@ public final class Document: Identifiable {
             id: id, bookmark: bookmark, filePath: fileURL?.path, hasBuffer: needsBuffer, isDirty: isDirty,
             encoding: encoding, lineEnding: lineEnding, indentation: indentation,
             selectionLocation: selection.location, selectionLength: selection.length,
-            fileModificationDate: fileModificationDate
+            fileModificationDate: fileModificationDate,
+            language: languageChoice.recordValue, isPinned: isPinned ? true : nil
         )
     }
 
@@ -107,5 +138,25 @@ public final class Document: Identifiable {
         }
         #endif
         return path.hasPrefix(realHome) ? "~" + path.dropFirst(realHome.count) : path
+    }
+}
+
+public enum LanguageChoice: Hashable, Sendable {
+    case automatic, plain, language(SyntaxLanguage)
+
+    var recordValue: String? {
+        switch self {
+        case .automatic: nil
+        case .plain: "plain"
+        case .language(let language): language.rawValue
+        }
+    }
+
+    init(recordValue: String?) {
+        switch recordValue {
+        case nil: self = .automatic
+        case "plain": self = .plain
+        case let value?: self = SyntaxLanguage(rawValue: value).map(LanguageChoice.language) ?? .automatic
+        }
     }
 }

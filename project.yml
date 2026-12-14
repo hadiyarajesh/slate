@@ -13,6 +13,9 @@ settings:
 packages:
   SlateKit:
     path: Packages/SlateKit
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: 2.11.0
 targets:
   Slate:
     type: application
@@ -24,12 +27,17 @@ targets:
         product: WorkspaceFeature
       - package: SlateKit
         product: SlateResources
+      - package: Sparkle
     entitlements:
       path: App/Slate.entitlements
       properties:
         com.apple.security.app-sandbox: true
         com.apple.security.files.user-selected.read-write: true
         com.apple.security.files.bookmarks.app-scope: true
+        # Sparkle's installer and downloader run as XPC services; the app itself has no network access.
+        com.apple.security.temporary-exception.mach-lookup.global-name:
+          - $(PRODUCT_BUNDLE_IDENTIFIER)-spks
+          - $(PRODUCT_BUNDLE_IDENTIFIER)-spki
     info:
       path: App/Info.plist
       properties:
@@ -38,6 +46,11 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.developer-tools
         NSHumanReadableCopyright: "© 2027 Rajesh Hadiya"
+        SUFeedURL: https://github.com/hadiyarajesh/slate/releases/latest/download/appcast.xml
+        SUPublicEDKey: CyMekJuEbQZtVk8FzGKjH9UgIlvGzpJDEy935QnPU0A=
+        SUEnableAutomaticChecks: true
+        SUEnableInstallerLauncherService: true
+        SUEnableDownloaderService: true
         CFBundleDocumentTypes:
           - CFBundleTypeName: Text Document
             CFBundleTypeRole: Editor

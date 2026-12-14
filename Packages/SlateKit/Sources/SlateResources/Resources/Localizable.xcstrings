@@ -169,6 +169,18 @@
         }
       }
     },
+    "command.checkForUpdates" : {
+      "comment" : "App menu item",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check for Updates…"
+          }
+        }
+      }
+    },
     "command.clearMenu" : {
       "comment" : "Clears the recent files list",
       "extractionState" : "extracted_with_value",
@@ -1033,6 +1045,30 @@
         }
       }
     },
+    "language.log" : {
+      "comment" : "Language name: log files",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Log"
+          }
+        }
+      }
+    },
+    "language.shell" : {
+      "comment" : "Language name: shell scripts",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Shell"
+          }
+        }
+      }
+    },
     "palette.closedSubtitle" : {
       "comment" : "Closed tab subtitle: where it lived and when it closed",
       "extractionState" : "extracted_with_value",
@@ -1213,6 +1249,18 @@
         }
       }
     },
+    "settings.checkAutomatically" : {
+      "comment" : "Settings toggle",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check for updates automatically"
+          }
+        }
+      }
+    },
     "settings.editorSection" : {
       "comment" : "Settings section",
       "extractionState" : "extracted_with_value",
@@ -1321,6 +1369,18 @@
         }
       }
     },
+    "settings.updatesSection" : {
+      "comment" : "Settings section",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Updates"
+          }
+        }
+      }
+    },
     "settings.windowSection" : {
       "comment" : "Settings section",
       "extractionState" : "extracted_with_value",
@@ -1365,6 +1425,18 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Indentation"
+          }
+        }
+      }
+    },
+    "statusBar.languageHeader" : {
+      "comment" : "Popover title for the language picker",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Syntax Coloring"
           }
         }
       }
