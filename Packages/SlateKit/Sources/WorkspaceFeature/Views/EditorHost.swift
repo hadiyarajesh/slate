@@ -39,6 +39,24 @@ final class EditorContainerView: NSView {
         }
     }
 
+    // When a split pane switches to a preview, SwiftUI can update the outgoing editor host one last
+    // time, which pulls the shared editor back into it just before it leaves the window. The pane
+    // that should show the editor then sits empty, so it takes the editor back once it's orphaned.
+    override func willRemoveSubview(_ subview: NSView) {
+        super.willRemoveSubview(subview)
+        // Out of the window (which includes being deallocated, when no weak reference can be made)
+        // this pane has nothing to reclaim.
+        guard window != nil, subview === current?.scrollView else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let current = self.current, self.window != nil,
+                  current.scrollView.window == nil else { return }
+            #if DEBUG
+            NSLog("DEBUGSTEP editor reclaimed by its pane")
+            #endif
+            self.show(current)
+        }
+    }
+
     // A new pane's container starts at zero size, and SwiftUI resizes it without a layout pass,
     // so the scroll view follows every size change here. The editor rewraps when the width
     // changes and keeps its top line when only the height (and the toolbar inset) does.
