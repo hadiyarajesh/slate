@@ -4,6 +4,7 @@ import Foundation
 /// English text as the default. Menu and palette items for the same action share one constant.
 public enum Strings {
     public enum Command {
+        public static var findInTabs: String { String(localized: "command.findInTabs", defaultValue: "Find in All Tabs…", bundle: .module, comment: "Edit > Find menu item") }
         public static var showPreview: String { String(localized: "command.showPreview", defaultValue: "Show Preview", bundle: .module, comment: "Menu and palette: render JSON or Markdown") }
         public static var showRawText: String { String(localized: "command.showRawText", defaultValue: "Show Raw Text", bundle: .module, comment: "Menu and palette: back to the text from the preview") }
         public static var newTab: String { String(localized: "command.newTab", defaultValue: "New Tab", bundle: .module, comment: "File menu, palette and toolbar: open an empty tab") }
@@ -85,6 +86,8 @@ public enum Strings {
 
     public enum Find {
         public static var title: String { String(localized: "find.title", defaultValue: "Find", bundle: .module, comment: "Find bar field placeholder, menu title and palette item") }
+        public static var findInTabs: String { String(localized: "find.findInTabs", defaultValue: "Find in All Tabs", bundle: .module, comment: "Menu and palette item: search every open tab") }
+        public static var findInTabsPlaceholder: String { String(localized: "find.findInTabsPlaceholder", defaultValue: "Find in all tabs", bundle: .module, comment: "Find in all tabs field placeholder") }
         public static var findAndReplace: String { String(localized: "find.findAndReplace", defaultValue: "Find and Replace", bundle: .module, comment: "Palette item") }
         public static var replace: String { String(localized: "find.replace", defaultValue: "Replace", bundle: .module, comment: "Button that replaces the current match") }
         public static var replacePlaceholder: String { String(localized: "find.replacePlaceholder", defaultValue: "Replace", bundle: .module, comment: "Replace field placeholder and button") }
@@ -113,6 +116,9 @@ public enum Strings {
         }
         public static func closedSubtitle(_ place: String, _ age: String) -> String {
             String(localized: "palette.closedSubtitle", defaultValue: "\(place) · closed \(age)", bundle: .module, comment: "Closed tab subtitle: where it lived and when it closed")
+        }
+        public static func lineNumber(_ number: Int) -> String {
+            String(localized: "palette.lineNumber", defaultValue: "Line \(number)", bundle: .module, comment: "Find in all tabs: where the match is")
         }
         public static var commandsPlaceholder: String { String(localized: "palette.commandsPlaceholder", defaultValue: "Search commands and tabs", bundle: .module, comment: "Command palette field placeholder") }
         public static var tabsPlaceholder: String { String(localized: "palette.tabsPlaceholder", defaultValue: "Go to tab, or :line", bundle: .module, comment: "Tab switcher field placeholder") }

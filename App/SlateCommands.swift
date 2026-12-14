@@ -55,6 +55,9 @@ struct SlateCommands: Commands {
                     .keyboardShortcut(Shortcuts.find)
                 Button(Strings.Command.findAndReplace) { workspace.showFind(replace: true) }
                     .keyboardShortcut(Shortcuts.findAndReplace)
+                Button(Strings.Command.findInTabs) { workspace.showFindInTabs() }
+                    .keyboardShortcut(Shortcuts.findInTabs)
+                    .disabled(workspace.documents.isEmpty)
                 Button(Strings.Command.findNext) { workspace.find.next() }
                     .keyboardShortcut(Shortcuts.findNext)
                 Button(Strings.Command.findPrevious) { workspace.find.previous() }

@@ -337,6 +337,18 @@
         }
       }
     },
+    "command.findInTabs" : {
+      "comment" : "Edit > Find menu item",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Find in All Tabs…"
+          }
+        }
+      }
+    },
     "command.findNext" : {
       "comment" : "Jump to the next match",
       "extractionState" : "extracted_with_value",
@@ -949,6 +961,30 @@
         }
       }
     },
+    "find.findInTabs" : {
+      "comment" : "Menu and palette item: search every open tab",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Find in All Tabs"
+          }
+        }
+      }
+    },
+    "find.findInTabsPlaceholder" : {
+      "comment" : "Find in all tabs field placeholder",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Find in all tabs"
+          }
+        }
+      }
+    },
     "find.hideReplace" : {
       "comment" : "Find bar hover hint",
       "extractionState" : "extracted_with_value",
@@ -1377,6 +1413,18 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "of %@"
+          }
+        }
+      }
+    },
+    "palette.lineNumber" : {
+      "comment" : "Find in all tabs: where the match is",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Line %lld"
           }
         }
       }

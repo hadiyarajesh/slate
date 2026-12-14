@@ -33,8 +33,10 @@ extension Workspace {
             return FuzzyMatch.filter(items, query: trimmed)
         }
 
+        if mode == .findInTabs { return searchTabs(query) }
+
         switch mode {
-        case .closedTabs: return []
+        case .closedTabs, .findInTabs: return []
         case .tabs, .line:
             return FuzzyMatch.filter(tabItems, query: trimmed)
         case .commands:
@@ -64,6 +66,9 @@ extension Workspace {
         }
         add(Strings.Find.title, Shortcuts.find, enabled: hasTab) { [weak self] in self?.showFind(replace: false) }
         add(Strings.Find.findAndReplace, Shortcuts.findAndReplace, enabled: hasTab) { [weak self] in self?.showFind(replace: true) }
+        add(Strings.Find.findInTabs, Shortcuts.findInTabs, enabled: hasTab) { [weak self] in
+            DispatchQueue.main.async { self?.showFindInTabs() }
+        }
         add(Strings.Command.goToLine, Shortcuts.goToLine, enabled: hasTab) { [weak self] in
             DispatchQueue.main.async { self?.showPalette(.line) }
         }
@@ -112,6 +117,73 @@ extension Workspace {
                     self?.apply(transform, to: document, in: editor)
                 }
             }
+    }
+
+    /// Opens find in all tabs, starting from the selected text when it's a short single line.
+    public func showFindInTabs() {
+        var query = ""
+        if let editor = selectedEditor, (1...200).contains(editor.selection.length) {
+            let selected = (editor.textView.string as NSString).substring(with: editor.selection)
+            if !selected.contains("\n") { query = selected }
+        }
+        showPalette(.findInTabs, query: query)
+    }
+
+    #if DEBUG
+    /// Runs one palette result as if it were picked, for checking actions from debug hooks.
+    public func runPaletteItem(_ mode: PaletteRequest.Mode, query: String, at index: Int) {
+        let items = paletteItems(mode: mode, query: query)
+        guard items.indices.contains(index) else { return }
+        items[index].action()
+        dismissPalette()
+    }
+    #endif
+
+    /// Matching lines in every open tab, grouped by tab: one result per line, case-insensitive.
+    /// Capped, since the palette lists results rather than counting them.
+    private func searchTabs(_ query: String) -> [PaletteItem] {
+        if let cache = tabSearchCache, cache.query == query { return cache.items }
+        var items: [PaletteItem] = []
+        let limit = 300
+        if !query.trimmingCharacters(in: .whitespaces).isEmpty {
+            for document in documents where items.count < limit {
+                let text = document.searchableText
+                var lineIndex: LineIndex?
+                var searchFrom = 0
+                while items.count < limit, searchFrom < text.length {
+                    let found = text.range(of: query, options: [.caseInsensitive], range: NSRange(location: searchFrom, length: text.length - searchFrom))
+                    guard found.location != NSNotFound else { break }
+                    let line = text.lineRange(for: NSRange(location: found.location, length: 0))
+                    if lineIndex == nil { lineIndex = document.editor?.lineIndex ?? document.pendingLineIndex ?? LineIndex(string: text) }
+                    let number = (lineIndex?.line(at: found.location) ?? 0) + 1
+                    items.append(PaletteItem(
+                        id: "match-\(document.id)-\(found.location)",
+                        title: Self.snippet(of: text, line: line, match: found),
+                        subtitle: Strings.Palette.lineNumber(number),
+                        section: document.displayName
+                    ) { [weak self] in self?.select(range: found, in: document) })
+                    searchFrom = line.upperBound
+                }
+            }
+        }
+        tabSearchCache = (query, items)
+        return items
+    }
+
+    /// The line around a match, trimmed, and cut to keep the match in view.
+    private static func snippet(of text: NSString, line: NSRange, match: NSRange) -> String {
+        let lead = 40, total = 140
+        var start = line.location
+        var end = line.upperBound
+        while end > start, let scalar = UnicodeScalar(text.character(at: end - 1)), CharacterSet.newlines.contains(scalar) { end -= 1 }
+        var prefix = ""
+        if match.location - start > lead {
+            start = match.location - lead
+            prefix = "…"
+        }
+        if end - start > total { end = start + total }
+        let range = text.rangeOfComposedCharacterSequences(for: NSRange(location: start, length: max(0, end - start)))
+        return prefix + text.substring(with: range).trimmingCharacters(in: .whitespaces)
     }
 
     /// Runs a text tool by its name (`formatJSON`, `sortLines` …) on the selected tab.

@@ -32,6 +32,7 @@ public enum Shortcuts {
 
     public static let find = AppShortcut("f", display: "⌘F")
     public static let findAndReplace = AppShortcut("f", [.command, .option], display: "⌥⌘F")
+    public static let findInTabs = AppShortcut("f", [.command, .shift], display: "⇧⌘F")
     public static let findNext = AppShortcut("g", display: "⌘G")
     public static let findPrevious = AppShortcut("g", [.command, .shift], display: "⇧⌘G")
     public static let useSelectionForFind = AppShortcut("e", display: "⌘E")

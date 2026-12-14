@@ -90,6 +90,11 @@ public final class Document: Identifiable {
 
     var currentText: String { editor?.text ?? pendingText ?? "" }
 
+    /// The text without copying it, for searching.
+    var searchableText: NSString {
+        editor?.textView.textStorage?.mutableString ?? (pendingText ?? "") as NSString
+    }
+
     var selection: NSRange { editor?.selection ?? pendingSelection }
 
     /// A brand-new, empty untitled tab that opening a file may reuse.

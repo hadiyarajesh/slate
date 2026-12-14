@@ -73,6 +73,7 @@ public struct WorkspaceView: View {
         case .commands: Strings.Palette.commandsPlaceholder
         case .tabs: Strings.Palette.tabsPlaceholder
         case .closedTabs: Strings.Palette.closedTabsPlaceholder
+        case .findInTabs: Strings.Find.findInTabsPlaceholder
         case .line:
             Strings.Palette.linePlaceholder((workspace.selected?.editor?.lineIndex.lineCount ?? 1).formatted())
         }

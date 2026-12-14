@@ -2,6 +2,7 @@ import AppKit
 import EditorKit
 import FindFeature
 import Observation
+import PaletteFeature
 import SessionStore
 import SlateCore
 import SlateResources
@@ -24,6 +25,8 @@ public final class Workspace {
     @ObservationIgnored var pendingBufferIDs: Set<UUID> = []
     @ObservationIgnored var bufferTask: Task<Void, Never>?
     @ObservationIgnored var snapshotTask: Task<Void, Never>?
+    /// The last find-in-tabs search, since the palette asks again on every redraw.
+    @ObservationIgnored var tabSearchCache: (query: String, items: [PaletteItem])?
     @ObservationIgnored var findRefreshTask: Task<Void, Never>?
 
     public init(settings: AppSettings = AppSettings(), store: SessionStore = SessionStore(directory: SessionStore.defaultDirectory())) {
@@ -304,12 +307,23 @@ public final class Workspace {
     /// Leaves the preview with the cursor at `offset`, e.g. where JSON stops being valid.
     public func showInText(_ document: Document, at offset: Int) {
         if document.isPreviewing { togglePreview(document) }
+        select(range: NSRange(location: offset, length: 0), in: document)
+    }
+
+    /// Shows a tab with `range` selected and scrolled into view.
+    func select(range: NSRange, in document: Document) {
+        select(document)
+        if document.isPreviewing { togglePreview(document) }
+        // The editor attaches to the window on the next pass.
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             let editor = self.editor(for: document)
-            let caret = NSRange(location: min(offset, (editor.textView.string as NSString).length), length: 0)
-            editor.textView.setSelectedRange(caret)
-            editor.reveal(caret)
+            let length = (editor.textView.string as NSString).length
+            let location = min(range.location, length)
+            let selection = NSRange(location: location, length: min(range.length, length - location))
+            editor.textView.setSelectedRange(selection)
+            editor.reveal(selection)
+            editor.textView.window?.makeFirstResponder(editor.textView)
         }
     }
 
@@ -345,6 +359,7 @@ public final class Workspace {
 
     public func dismissPalette() {
         palette = nil
+        tabSearchCache = nil
         if let editor = selected?.editor { editor.textView.window?.makeFirstResponder(editor.textView) }
     }
 
@@ -360,7 +375,7 @@ public final class Workspace {
 }
 
 public struct PaletteRequest: Equatable {
-    public enum Mode { case commands, tabs, line, closedTabs }
+    public enum Mode { case commands, tabs, line, closedTabs, findInTabs }
     public var mode: Mode
     public var initialQuery: String
     let token = UUID()

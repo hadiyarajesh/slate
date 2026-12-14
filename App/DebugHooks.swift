@@ -42,7 +42,7 @@ enum DebugHooks {
 
     // MARK: Demo scenes
 
-    /// `SLATE_DEMO_SCENE` = editor (default), find, palette, switcher, settings, preview or start.
+    /// `SLATE_DEMO_SCENE` = editor (default), find, palette, switcher, settings, preview, findtabs or start.
     /// `SLATE_DEMO_TAB` = index of the tab to select.
     private static func runDemo(_ workspace: Workspace) {
         if environment["SLATE_DEMO_SCENE"] == "start" { return runStartDemo(workspace) }
@@ -97,6 +97,13 @@ enum DebugHooks {
                 workspace.find.next()
             case "palette": workspace.showPalette(.commands)
             case "switcher": workspace.showPalette(.tabs)
+            case "findtabs":
+                let query = environment["SLATE_DEMO_QUERY"] ?? "order"
+                if let pick = Int(environment["SLATE_DEMO_PICK"] ?? "") {
+                    workspace.runPaletteItem(.findInTabs, query: query, at: pick)
+                } else {
+                    workspace.showPalette(.findInTabs, query: query)
+                }
             case "settings": openSettings()
             case "preview": if let document = workspace.selected { workspace.togglePreview(document) }
             default: break
