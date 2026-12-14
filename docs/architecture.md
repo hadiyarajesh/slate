@@ -152,6 +152,10 @@ These issues have taken time to diagnose.
   showing the sidebar or opening a split lands on other text.
 - macOS 26 draws the toolbar differently over content that isn't in a scroll view. Keep every
   preview state (loading, invalid JSON) inside one, or the toolbar flashes on Raw/Preview switches.
+  The toolbar also draws a background whenever the content is scrolled even slightly under it, so
+  center short content with a minimum height (`GeometryReader` plus `.frame(minHeight:)`), not
+  `.defaultScrollAnchor(.center)`. The anchor re-centers by scrolling, a fraction of a point each
+  frame while the content resizes, and the toolbar flickers with it.
 - A mirror must join the shared text storage only after its text view is set up. Configuring a
   text view restyles all the text it shows, which wipes the syntax colors.
 - Memory-mapping a large file made opening slower, not faster: page faults during decoding cost

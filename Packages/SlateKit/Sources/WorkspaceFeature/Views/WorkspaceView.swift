@@ -312,49 +312,53 @@ struct EmptyWorkspaceView: View {
     private var recentFiles: [RecentFile] { Array(workspace.recentFiles.prefix(5)) }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 28) {
-                VStack(spacing: 10) {
-                    Image(nsImage: NSApp.applicationIconImage)
-                        .resizable()
-                        .frame(width: 88, height: 88)
-                    Text(AppInfo.name)
-                        .font(.system(size: 26, weight: .semibold))
-                    Text(Strings.Tabs.emptyMessage)
-                        .font(.body)
-                        .foregroundStyle(.secondary)
-                }
-
-                StartSection {
-                    StartRow(systemImage: "square.and.pencil", title: Strings.Command.newTab,
-                             shortcut: Shortcuts.newTab.display) { workspace.newTab() }
-                    StartRow(systemImage: "folder", title: Strings.Command.open,
-                             shortcut: Shortcuts.open.display) { workspace.showOpenPanel() }
-                    if workspace.canReopenClosedTab {
-                        StartRow(systemImage: "arrow.uturn.backward", title: Strings.Command.reopenClosedTab,
-                                 shortcut: Shortcuts.reopenClosedTab.display) { workspace.showClosedTabs() }
+        // Centered by a minimum height rather than a center scroll anchor: the anchor nudges the
+        // scroll position on every frame of a size change, and each nudge past the top makes the
+        // toolbar draw its scrolled background.
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(spacing: 28) {
+                    VStack(spacing: 10) {
+                        Image(nsImage: NSApp.applicationIconImage)
+                            .resizable()
+                            .frame(width: 88, height: 88)
+                        Text(AppInfo.name)
+                            .font(.system(size: 26, weight: .semibold))
+                        Text(Strings.Tabs.emptyMessage)
+                            .font(.body)
+                            .foregroundStyle(.secondary)
                     }
-                }
 
-                if !recentFiles.isEmpty {
-                    StartSection(title: Strings.Tabs.recentFiles) {
-                        ForEach(recentFiles, id: \.path) { recent in
-                            let url = URL(fileURLWithPath: recent.path)
-                            StartRow(fileIcon: url, title: url.lastPathComponent,
-                                     detail: Document.abbreviate(url.deletingLastPathComponent().path),
-                                     onRemove: { withAnimation(.snappy) { workspace.removeRecent(recent) } }) {
-                                workspace.openRecent(recent)
+                    StartSection {
+                        StartRow(systemImage: "square.and.pencil", title: Strings.Command.newTab,
+                                 shortcut: Shortcuts.newTab.display) { workspace.newTab() }
+                        StartRow(systemImage: "folder", title: Strings.Command.open,
+                                 shortcut: Shortcuts.open.display) { workspace.showOpenPanel() }
+                        if workspace.canReopenClosedTab {
+                            StartRow(systemImage: "arrow.uturn.backward", title: Strings.Command.reopenClosedTab,
+                                     shortcut: Shortcuts.reopenClosedTab.display) { workspace.showClosedTabs() }
+                        }
+                    }
+
+                    if !recentFiles.isEmpty {
+                        StartSection(title: Strings.Tabs.recentFiles) {
+                            ForEach(recentFiles, id: \.path) { recent in
+                                let url = URL(fileURLWithPath: recent.path)
+                                StartRow(fileIcon: url, title: url.lastPathComponent,
+                                         detail: Document.abbreviate(url.deletingLastPathComponent().path),
+                                         onRemove: { withAnimation(.snappy) { workspace.removeRecent(recent) } }) {
+                                    workspace.openRecent(recent)
+                                }
                             }
                         }
                     }
                 }
+                .frame(width: 380)
+                .padding(.vertical, 48)
+                .frame(maxWidth: .infinity, minHeight: proxy.size.height)
             }
-            .frame(width: 380)
-            .padding(.vertical, 48)
-            .frame(maxWidth: .infinity, minHeight: 0)
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .defaultScrollAnchor(.center)
     }
 }
 
