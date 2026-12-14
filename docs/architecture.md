@@ -186,8 +186,8 @@ See `App/DebugHooks.swift`.
   such as `formatJSON`. `SLATE_DEMO_GOTO=<line>` jumps to a line and logs how long it took.
   `SLATE_DEMO_SNAPSHOT=<name>` draws the window into `<sandbox tmp>/<name>.png`, which works while
   the screen is locked but leaves out glass and web views.
-- `SLATE_DEMO_ACTION=tabs|preview|split` moves the tabs, switches Raw/Preview or toggles a split
-  after `SLATE_DEMO_ACTION_AT` seconds (default 3). SwiftUI animations don't run while the screen
+- `SLATE_DEMO_ACTION=tabs|preview|split|new|close` moves the tabs, switches Raw/Preview, toggles a
+  split, opens a tab or closes every tab after `SLATE_DEMO_ACTION_AT` seconds (default 3). SwiftUI animations don't run while the screen
   is locked, so the sidebar stays put in a snapshot then.
 - `SLATE_DEMO_SCENE=preview` shows the selected tab's preview. `findtabs` searches all tabs for
   `SLATE_DEMO_QUERY` and, with `SLATE_DEMO_PICK=<index>`, picks a result. `split` splits the

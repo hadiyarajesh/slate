@@ -57,8 +57,8 @@ enum DebugHooks {
             for text in DemoContent.tabs { workspace.newTab(text: text) }
         }
         if let action = environment["SLATE_DEMO_ACTION"] {
-            // Toggles the tab position, the preview or a split at SLATE_DEMO_ACTION_AT seconds (default 3),
-            // to record the transition frame by frame.
+            // Toggles the tab position, the preview or a split, or opens a tab or closes them all, at
+            // SLATE_DEMO_ACTION_AT seconds (default 3), to record the transition frame by frame.
             let delay = Double(environment["SLATE_DEMO_ACTION_AT"] ?? "") ?? 3
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
                 NSLog("DEBUGSTEP action %@", action)
@@ -66,6 +66,8 @@ enum DebugHooks {
                 case "tabs": workspace.settings.tabsOnTop.toggle()
                 case "preview": if let document = workspace.selected { workspace.togglePreview(document) }
                 case "split": workspace.toggleSplit()
+                case "new": workspace.newTab()
+                case "close": workspace.documents.forEach(workspace.close)
                 default: break
                 }
             }

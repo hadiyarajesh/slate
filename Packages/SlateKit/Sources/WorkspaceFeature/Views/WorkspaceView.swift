@@ -7,19 +7,25 @@ import SwiftUI
 import SlateResources
 
 /// The main window. Tabs live in the sidebar; hiding the sidebar moves them to a strip on top.
+/// With no tabs open the sidebar stays hidden, so the start page has the window to itself.
 public struct WorkspaceView: View {
     @Bindable var workspace: Workspace
     @State private var columnVisibility: NavigationSplitViewVisibility
 
     public init(workspace: Workspace) {
         self.workspace = workspace
-        _columnVisibility = State(initialValue: workspace.settings.tabsOnTop ? .detailOnly : .all)
+        _columnVisibility = State(initialValue: Self.visibility(for: workspace))
+    }
+
+    private static func visibility(for workspace: Workspace) -> NavigationSplitViewVisibility {
+        workspace.settings.tabsOnTop || workspace.documents.isEmpty ? .detailOnly : .all
     }
 
     public var body: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
             SidebarView(workspace: workspace)
                 .navigationSplitViewColumnWidth(min: 200, ideal: 250, max: 380)
+                .toolbar(removing: workspace.documents.isEmpty ? .sidebarToggle : nil)
         } detail: {
             EditorArea(workspace: workspace)
                 .toolbar { toolbar }
@@ -36,11 +42,16 @@ public struct WorkspaceView: View {
             return true
         }
         .onChange(of: columnVisibility) {
+            // Hiding the sidebar for the start page isn't a choice of tab position.
+            guard !workspace.documents.isEmpty else { return }
             let onTop = columnVisibility == .detailOnly
             if workspace.settings.tabsOnTop != onTop { workspace.settings.tabsOnTop = onTop }
         }
         .onChange(of: workspace.settings.tabsOnTop) {
-            withAnimation(.snappy) { columnVisibility = workspace.settings.tabsOnTop ? .detailOnly : .all }
+            withAnimation(.snappy) { columnVisibility = Self.visibility(for: workspace) }
+        }
+        .onChange(of: workspace.documents.isEmpty) {
+            withAnimation(.snappy) { columnVisibility = Self.visibility(for: workspace) }
         }
     }
 
