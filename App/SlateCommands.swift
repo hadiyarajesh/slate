@@ -99,6 +99,19 @@ struct SlateCommands: Commands {
             .disabled(!hasTab)
         }
 
+        // Slate has no Apple Help Book, so the default item only says help isn't available.
+        CommandGroup(replacing: .help) {
+            Button(Strings.Help.appHelp(AppInfo.name)) { NSWorkspace.shared.open(AppInfo.helpURL) }
+                .keyboardShortcut("?", modifiers: .command)
+            Button(Strings.Help.whatsNew) { NSWorkspace.shared.open(AppInfo.releasesURL) }
+            Divider()
+            Button(Strings.Help.reportIssue) { NSWorkspace.shared.open(AppInfo.newIssueURL) }
+        }
+
+        CommandMenu(Strings.TextTools.menu) {
+            TextToolsMenu(workspace: workspace)
+        }
+
         CommandGroup(after: .sidebar) {
             Button(Strings.Command.commandPalette) { workspace.showPalette(.commands) }
                 .keyboardShortcut(Shortcuts.commandPalette)

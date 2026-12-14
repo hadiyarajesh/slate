@@ -9,6 +9,16 @@ public enum TextTransform: String, CaseIterable, Sendable {
     case uppercase, lowercase, titleCase
     case encodeBase64, decodeBase64, encodeURL, decodeURL
 
+    /// The tools in the order menus show them, one group per divider.
+    public static let groups: [[TextTransform]] = [
+        [.formatJSON, .minifyJSON],
+        [.sortLines, .removeDuplicateLines, .reverseLines, .trimTrailingWhitespace],
+        [.uppercase, .lowercase, .titleCase],
+        [.encodeBase64, .decodeBase64, .encodeURL, .decodeURL],
+    ]
+
+    public var isJSONOnly: Bool { self == .formatJSON || self == .minifyJSON }
+
     public var title: String {
         switch self {
         case .formatJSON: Strings.TextTools.formatJSON

@@ -80,6 +80,12 @@ public struct WorkspaceView: View {
             Button { workspace.showFind(replace: false) } label: { Label(Strings.Find.title, systemImage: "magnifyingglass") }
                 .help(Strings.Command.withShortcut(Strings.Find.title, Shortcuts.find.display))
                 .disabled(workspace.selected == nil)
+            Menu { TextToolsMenu(workspace: workspace) } label: {
+                Label(Strings.TextTools.section, systemImage: "wrench.adjustable")
+            }
+            .menuIndicator(.hidden)
+            .help(Strings.TextTools.section)
+            .disabled(!workspace.canUseTextTools)
             Button { workspace.showPalette(.commands) } label: { Label(Strings.Command.commandPaletteTitle, systemImage: "command") }
                 .help(Strings.Command.withShortcut(Strings.Command.commandPaletteTitle, Shortcuts.commandPalette.display))
             Button { workspace.newTab() } label: { Label(Strings.Command.newTab, systemImage: "plus") }

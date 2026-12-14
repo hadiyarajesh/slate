@@ -1165,6 +1165,42 @@
         }
       }
     },
+    "help.appHelp" : {
+      "comment" : "Help menu item that opens the user guide on GitHub",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ Help"
+          }
+        }
+      }
+    },
+    "help.reportIssue" : {
+      "comment" : "Help menu item that opens a new GitHub issue",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Report an Issue"
+          }
+        }
+      }
+    },
+    "help.whatsNew" : {
+      "comment" : "Help menu item that opens the release notes on GitHub",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "What's New"
+          }
+        }
+      }
+    },
     "json.endedExpectingValue" : {
       "comment" : "Why JSON is invalid",
       "extractionState" : "extracted_with_value",
@@ -2257,6 +2293,18 @@
         }
       }
     },
+    "textTools.menu" : {
+      "comment" : "Menu bar menu listing the text tools",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Text"
+          }
+        }
+      }
+    },
     "textTools.minifyJSON" : {
       "comment" : "Text tool",
       "extractionState" : "extracted_with_value",
@@ -2318,7 +2366,7 @@
       }
     },
     "textTools.section" : {
-      "comment" : "Command palette section",
+      "comment" : "Command palette section, toolbar button and its tooltip",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {

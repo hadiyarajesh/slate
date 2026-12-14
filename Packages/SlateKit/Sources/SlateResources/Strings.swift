@@ -195,8 +195,17 @@ public enum Strings {
         public static var unexpectedText: String { String(localized: "json.unexpectedText", defaultValue: "Unexpected text after the JSON value", bundle: .module, comment: "Why JSON is invalid") }
     }
 
+    public enum Help {
+        public static func appHelp(_ appName: String) -> String {
+            String(localized: "help.appHelp", defaultValue: "\(appName) Help", bundle: .module, comment: "Help menu item that opens the user guide on GitHub")
+        }
+        public static var whatsNew: String { String(localized: "help.whatsNew", defaultValue: "What's New", bundle: .module, comment: "Help menu item that opens the release notes on GitHub") }
+        public static var reportIssue: String { String(localized: "help.reportIssue", defaultValue: "Report an Issue", bundle: .module, comment: "Help menu item that opens a new GitHub issue") }
+    }
+
     public enum TextTools {
-        public static var section: String { String(localized: "textTools.section", defaultValue: "Text Tools", bundle: .module, comment: "Command palette section") }
+        public static var section: String { String(localized: "textTools.section", defaultValue: "Text Tools", bundle: .module, comment: "Command palette section, toolbar button and its tooltip") }
+        public static var menu: String { String(localized: "textTools.menu", defaultValue: "Text", bundle: .module, comment: "Menu bar menu listing the text tools") }
         public static var formatJSON: String { String(localized: "textTools.formatJSON", defaultValue: "Format JSON", bundle: .module, comment: "Text tool") }
         public static var minifyJSON: String { String(localized: "textTools.minifyJSON", defaultValue: "Minify JSON", bundle: .module, comment: "Text tool") }
         public static var sortLines: String { String(localized: "textTools.sortLines", defaultValue: "Sort Lines", bundle: .module, comment: "Text tool") }

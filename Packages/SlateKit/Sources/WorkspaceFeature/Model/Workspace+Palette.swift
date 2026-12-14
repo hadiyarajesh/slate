@@ -116,9 +116,8 @@ extension Workspace {
     private func textToolItems() -> [PaletteItem] {
         guard let document = selected, let editor = selectedEditor, !document.showsPreview else { return [] }
         // JSON tools only where they make sense; the rest work on any text.
-        let isJSON = document.language == .json || document.language == nil
         return TextTransform.allCases
-            .filter { isJSON || ($0 != .formatJSON && $0 != .minifyJSON) }
+            .filter { canRun($0, on: document) }
             .map { transform in
                 PaletteItem(id: "tool-\(transform.rawValue)", title: transform.title, section: Strings.TextTools.section) { [weak self] in
                     self?.apply(transform, to: document, in: editor)
@@ -207,6 +206,18 @@ extension Workspace {
         if end - start > total { end = start + total }
         let range = text.rangeOfComposedCharacterSequences(for: NSRange(location: start, length: max(0, end - start)))
         return prefix + text.substring(with: range).trimmingCharacters(in: .whitespaces)
+    }
+
+    /// Text tools need the text on screen: a tab in Raw view.
+    public var canUseTextTools: Bool {
+        guard let document = selected else { return false }
+        return selectedEditor != nil && !document.showsPreview
+    }
+
+    /// JSON tools only for JSON tabs, which includes untitled and plain-text tabs whose text reads
+    /// as JSON. The rest work on any text.
+    public func canRun(_ transform: TextTransform, on document: Document) -> Bool {
+        !transform.isJSONOnly || document.language == .json
     }
 
     /// Runs a text tool by its name (`formatJSON`, `sortLines` …) on the selected tab.
