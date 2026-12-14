@@ -165,6 +165,10 @@ enum DebugHooks {
                 // SLATE_DEMO_SPLIT_TAB = the tab to show in the left pane; default: the same tab in both.
                 workspace.openSplit()
                 if let other = Int(environment["SLATE_DEMO_SPLIT_TAB"] ?? ""), workspace.documents.indices.contains(other) {
+                    // SLATE_DEMO_SPLIT_PREVIEW=1 puts that tab in Preview before it moves into the left pane.
+                    if environment["SLATE_DEMO_SPLIT_PREVIEW"] != nil { workspace.togglePreview(workspace.documents[other]) }
+                    // SLATE_DEMO_SPLIT_DELAY: seconds to show the split before the left pane switches.
+                    try? await Task.sleep(for: .seconds(Double(environment["SLATE_DEMO_SPLIT_DELAY"] ?? "") ?? 0))
                     workspace.focus(.left)
                     workspace.select(workspace.documents[other])
                 }
@@ -236,7 +240,8 @@ enum DebugHooks {
 }
 
 /// `SLATE_DEMO_SCENE=promo` plays a scripted tour for the promo video: start page, typing, tabs,
-/// tabs on top, find, command palette, a large file and appearance. Each step logs
+/// syntax coloring, JSON and Markdown previews, text tools, find, find in tabs, split view, tabs on top
+/// and appearance. Each step logs
 /// `PROMO <name> <unix time>` so the recording can be cut against it.
 @MainActor
 struct PromoScript {
@@ -284,80 +289,142 @@ struct PromoScript {
         }
     }
 
+    private var project: URL { folder.appending(path: "shop-app") }
+
+    private func show(_ name: String) {
+        if let document = workspace.documents.first(where: { $0.displayName == name }) { workspace.select(document) }
+    }
+
+    /// Types into whatever has focus, such as the palette's search field.
+    private func typeInField(_ text: String) async {
+        for character in text {
+            (NSApp.keyWindow?.firstResponder as? NSTextView)?.insertText(String(character))
+            await wait(1 / 14)
+        }
+    }
+
+    private func pressReturn() {
+        (NSApp.keyWindow?.firstResponder as? NSTextView)?.doCommand(by: #selector(NSResponder.insertNewline(_:)))
+    }
+
     func run() async {
         Self.placeWindow()
         NSApp.activate()
-        let names = ["todo.md", "deploy.sh", "notes.txt", "ideas.md"]
-        workspace.open(names.reversed().map { folder.appending(path: $0) })
+        // Opened and closed once, so the start page lists them as recent.
+        let recent = ["README.md", "server.log", "deploy.sh", "pro-users.sql", "order.json", "OrderRepository.kt"]
+        workspace.open(recent.map { project.appending(path: $0) })
         await wait(1)
         for document in workspace.documents { workspace.close(document) }
         await wait(3)
 
         mark("start")
-        await wait(3.5)
+        await wait(3)
 
         mark("newTab")
         workspace.newTab()
         await wait(0.8)
         mark("typing")
         await type("Weekend trip\n\n- Book the train to Pune\n- Pack the camera and charger\n- Check the weather for Sunday\n")
-        await wait(1.2)
+        await wait(1)
 
-        mark("tabs")
-        for text in DemoContent.tabs {
-            workspace.newTab(text: text)
-            await wait(0.35)
-        }
+        mark("syntax")
+        workspace.open(["OrderRepository.kt", "pro-users.sql", "deploy.sh"].map { project.appending(path: $0) })
+        await wait(0.4)
+        show("OrderRepository.kt")
+        await wait(1.6)
+        show("pro-users.sql")
+        await wait(1.3)
+        show("deploy.sh")
+        await wait(1.3)
+
+        mark("json")
+        workspace.open([project.appending(path: "order.json")])
+        await wait(0.4)
+        show("order.json")
+        await wait(1.3)
+        if let document = workspace.selected { workspace.togglePreview(document) }
+        await wait(2.6)
+        mark("markdown")
+        workspace.open([project.appending(path: "README.md")])
+        await wait(0.4)
+        show("README.md")
+        await wait(0.9)
+        if let document = workspace.selected { workspace.togglePreview(document) }
+        await wait(2)
+
+        mark("format")
+        workspace.open([project.appending(path: "response.json")])
+        await wait(0.4)
+        show("response.json")
+        await wait(1.1)
+        workspace.showPalette(.commands)
+        await wait(0.5)
+        await typeInField("format")
         await wait(0.6)
-        for index in [0, 2, 4, 1] {
-            workspace.selectTab(at: index)
-            await wait(0.7)
-        }
+        pressReturn()
+        await wait(1.8)
 
-        mark("topTabs")
-        workspace.settings.tabsOnTop = true
-        await wait(1.2)
-        for index in [3, 5, 0] {
-            workspace.selectTab(at: index)
-            await wait(0.8)
-        }
-        workspace.settings.tabsOnTop = false
-        await wait(1.2)
+        mark("base64")
+        let token = "U2hpcCAxLjQgb24gVGh1cnNkYXkgYXQgMTA6MDAuIFJlbGVhc2Ugbm90ZXMgYXJlIHJlYWR5Lg=="
+        workspace.newTab(text: "Message from the release bot\n\n\(token)\n")
+        await wait(0.8)
+        let text = (workspace.selectedEditor?.text ?? "") as NSString
+        workspace.selectedEditor?.selection = text.range(of: token)
+        await wait(0.8)
+        workspace.showPalette(.commands)
+        await wait(0.5)
+        await typeInField("decode base")
+        await wait(0.6)
+        pressReturn()
+        await wait(1.8)
 
         mark("find")
-        workspace.selectTab(at: 4)
+        workspace.open([project.appending(path: "server.log")])
+        await wait(0.4)
+        show("server.log")
         await wait(0.6)
         workspace.showFind(replace: false)
-        await wait(0.5)
+        await wait(0.4)
         for count in 1...5 {
             workspace.find.query = String("ERROR".prefix(count))
             await wait(0.12)
         }
-        await wait(0.8)
-        for _ in 0..<3 {
+        await wait(0.7)
+        for _ in 0..<2 {
             workspace.find.next()
             await wait(0.7)
         }
         workspace.find.hide()
-        await wait(0.8)
+        await wait(0.5)
 
-        mark("palette")
-        workspace.showPalette(.commands)
-        await wait(2.6)
-        workspace.dismissPalette()
-        await wait(0.6)
+        mark("findTabs")
+        workspace.showPalette(.findInTabs)
+        await wait(0.5)
+        await typeInField("order")
+        await wait(1.8)
+        pressReturn()
+        await wait(1.2)
 
-        mark("largeOpen")
-        workspace.open([folder.appending(path: "server-2026-12.log")])
-        while workspace.selected?.displayName != "server-2026-12.log" || workspace.selected?.isLoading != false {
-            await wait(0.02)
-        }
-        mark("largeLoaded")
-        await wait(0.8)
-        await scroll(to: 0.35, over: 1.6)
+        mark("split")
+        show("OrderRepository.kt")
         await wait(0.3)
-        await scroll(to: 0.9, over: 1.4)
+        workspace.openSplit()
+        await wait(0.6)
+        workspace.focus(.left)
+        show("order.json")
+        await wait(2.6)
+        workspace.closeSplit()
         await wait(0.8)
+
+        mark("topTabs")
+        workspace.settings.tabsOnTop = true
+        await wait(1.1)
+        for name in ["pro-users.sql", "README.md"] {
+            show(name)
+            await wait(0.8)
+        }
+        workspace.settings.tabsOnTop = false
+        await wait(1)
 
         mark("appearance")
         workspace.selectTab(at: 0)
