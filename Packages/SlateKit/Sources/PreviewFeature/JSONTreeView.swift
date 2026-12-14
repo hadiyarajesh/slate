@@ -51,6 +51,7 @@ struct JSONTreeView: NSViewRepresentable {
         outline.style = .plain
         outline.rowSizeStyle = .custom
         outline.rowHeight = ceil(fontSize * 1.75)
+        outline.intercellSpacing = NSSize(width: 3, height: 0)
         outline.menu = Self.contextMenu()
         outline.indentationPerLevel = 16
         outline.backgroundColor = .clear
@@ -205,6 +206,14 @@ struct JSONTreeView: NSViewRepresentable {
 
 /// Copies the selected value as JSON with ⌘C, and backs the context menu.
 final class CopyingOutlineView: NSOutlineView {
+    /// AppKit places the chevron for a 13 pt row, so it sinks below larger text. Center it in the row.
+    override func frameOfOutlineCell(atRow row: Int) -> NSRect {
+        var frame = super.frameOfOutlineCell(atRow: row)
+        guard !frame.isEmpty else { return frame }
+        frame.origin.y = rect(ofRow: row).midY - frame.height / 2
+        return frame
+    }
+
     @objc func copy(_ sender: Any?) {
         copyValue(atRow: selectedRow)
     }
