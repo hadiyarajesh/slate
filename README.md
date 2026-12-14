@@ -9,6 +9,10 @@ unsaved tabs when you quit the app or restart your Mac.
 | --- | --- |
 | ![Slate in light mode](docs/images/light.png) | ![Slate in dark mode](docs/images/dark.png) |
 
+| Syntax coloring | Find |
+| --- | --- |
+| ![Kotlin with syntax coloring](docs/images/syntax.png) | ![Searching a log file](docs/images/find.png) |
+
 ## Features
 
 - **Pick up where you left off.** When you reopen Slate, your tabs, text, and cursor positions are

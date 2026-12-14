@@ -72,6 +72,14 @@ enum DebugHooks {
                 }
             }
         }
+        if environment["SLATE_DEMO_ACTIVATE"] != nil {
+            // Brings the window to the front so screenshots show it active. Takes focus from
+            // whoever is using the Mac, so only with their OK.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                NSApp.activate()
+                NSApp.windows.first { $0.isVisible && $0.frame.width >= 1000 }?.makeKeyAndOrderFront(nil)
+            }
+        }
         if let pins = environment["SLATE_DEMO_PIN"] {
             // Comma-separated tab indices to pin, counted before pinning moves them.
             let targets = pins.split(separator: ",").compactMap { Int($0) }

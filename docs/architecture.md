@@ -202,6 +202,8 @@ See `App/DebugHooks.swift`.
   `SLATE_DEMO_QUERY` and, with `SLATE_DEMO_PICK=<index>`, picks a result. `split` splits the
   window; `SLATE_DEMO_SPLIT_TAB=<index>` puts another tab on the left, and
   `SLATE_DEMO_SPLIT_STEP` then runs close, focus, preview or find.
+- `SLATE_DEMO_ACTIVATE=1` brings the demo window to the front so screenshots show it active. It
+  takes focus, so use it only when nobody is using the Mac.
 - `SLATE_UPDATE_CHECK=1` lets a debug build check for updates and logs what Sparkle does.
 - `SLATE_UPDATE_FEED=<url>` checks that appcast on launch and shows the result, as Check for
   Updates… does. Sparkle writes its state (skipped version, last check) to the shared preferences;
