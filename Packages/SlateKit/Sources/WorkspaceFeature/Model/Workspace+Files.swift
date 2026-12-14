@@ -123,6 +123,9 @@ extension Workspace {
             let name = url.lastPathComponent
             remove(document)
             closedTabs.removeLast()
+            // open(_:) listed it before reading; a file that can't open doesn't belong in Recent Files.
+            recentFiles.removeAll { $0.path == url.path }
+            scheduleSnapshot()
             presentMessage(Strings.Alert.cannotOpen(AppInfo.name, name), detail: error.localizedDescription)
         }
     }
