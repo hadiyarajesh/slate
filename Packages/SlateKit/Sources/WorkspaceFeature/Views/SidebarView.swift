@@ -60,15 +60,10 @@ private struct SidebarRow: View {
                 .foregroundStyle(Theme.sidebarBadgeText(isSavedFile: document.fileURL != nil))
                 .frame(width: 30, height: 22)
                 .background(Theme.sidebarBadgeFill(isSavedFile: document.fileURL != nil), in: .rect(cornerRadius: 6))
-            VStack(alignment: .leading, spacing: 1) {
-                Text(document.displayName)
-                    .lineLimit(1)
-                Text(document.locationDescription)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-            }
+            // The toolbar shows the selected tab's folder; here the full path is a hover away.
+            Text(document.displayName)
+                .lineLimit(1)
+                .help(document.fileURL?.path ?? document.displayName)
             Spacer(minLength: 4)
             if isHovering, document.isPinned {
                 // Pinned tabs offer to unpin rather than close; ⌘W and the menu still close them.
