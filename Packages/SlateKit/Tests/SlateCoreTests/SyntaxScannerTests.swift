@@ -106,3 +106,11 @@ private func colored(_ language: SyntaxLanguage, _ text: String) -> [[String]] {
     }
 }
 
+
+@Suite struct LineIndexFastScanTests {
+    @Test func matchesNSStringScan() {
+        for text in ["", "a", "\n", "a\nb", "a\n\n", "é\n😀x\nend", "日本語\n\ttab\n", String(repeating: "line 🎉\n", count: 50)] {
+            #expect(LineIndex(text: text) == LineIndex(string: text as NSString), "\(text.debugDescription)")
+        }
+    }
+}

@@ -44,7 +44,7 @@ public final class EditorController: NSObject {
         self.indentation = indentation
         let nsText = text as NSString
         self.isLargeFile = nsText.length > Self.largeFileThreshold
-        self.lineIndex = lineIndex ?? LineIndex(string: nsText)
+        self.lineIndex = lineIndex ?? LineIndex(text: text)
         super.init()
 
         configure(textView: textView, scrollView: scrollView)
@@ -199,15 +199,16 @@ public final class EditorController: NSObject {
         set { textView.setSelectedRange(newValue); textView.scrollRangeToVisible(newValue) }
     }
 
-    /// Replaces the whole text, e.g. after reloading from disk. Not undoable by design.
-    public func replaceAllText(_ text: String) {
+    /// Replaces the whole text, e.g. after reloading from disk. Not undoable by design. Pass the
+    /// line index when it was already built off the main thread.
+    public func replaceAllText(_ text: String, lineIndex newIndex: LineIndex? = nil) {
         let selection = textView.selectedRange()
         contentStorage.textStorage?.delegate = nil
         contentStorage.performEditingTransaction {
             contentStorage.textStorage?.setAttributedString(NSAttributedString(string: text, attributes: baseAttributes()))
         }
         contentStorage.textStorage?.delegate = self
-        lineIndex = LineIndex(string: text as NSString)
+        lineIndex = newIndex ?? LineIndex(text: text)
         textView.undoManager?.removeAllActions(withTarget: textView)
         highlighter?.reset()
         let length = (text as NSString).length

@@ -69,9 +69,11 @@ extension Workspace {
         let fallback = settings.defaultIndentation
         let result = await Task.detached(priority: .userInitiated) { () -> Result<(DecodedText, LineIndex, Date?), Error> in
             do {
-                let data = try Data(contentsOf: url, options: .mappedIfSafe)
+                // A plain read: page-faulting a memory-mapped file in made opening large files
+                // several times slower.
+                let data = try Data(contentsOf: url)
                 let decoded = try TextCodec.decode(data, defaultIndentation: fallback)
-                let index = LineIndex(string: decoded.text as NSString)
+                let index = LineIndex(text: decoded.text)
                 let date = try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
                 return .success((decoded, index, date))
             } catch {
@@ -90,7 +92,7 @@ extension Workspace {
             document.changedOnDisk = false
             if let editor = document.editor {
                 editor.indentation = decoded.indentation
-                editor.replaceAllText(decoded.text)
+                editor.replaceAllText(decoded.text, lineIndex: index)
             } else {
                 document.pendingText = decoded.text
                 document.pendingLineIndex = index

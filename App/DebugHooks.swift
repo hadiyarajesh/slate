@@ -85,6 +85,16 @@ enum DebugHooks {
                 workspace.runTextTool(named: name)
             }
         }
+        if let line = Int(environment["SLATE_DEMO_GOTO"] ?? "") {
+            // Jumps to a line once the tab has loaded and logs how long it took, for large files.
+            Task {
+                try? await Task.sleep(for: .seconds(2.5))
+                let start = Date()
+                workspace.selectedEditor?.goToLine(line)
+                workspace.selectedEditor?.textView.displayIfNeeded()
+                NSLog("DEBUGSTEP goto took %.0f ms", Date().timeIntervalSince(start) * 1000)
+            }
+        }
         let index = Int(environment["SLATE_DEMO_TAB"] ?? "") ?? 0
         if workspace.documents.indices.contains(index) { workspace.select(workspace.documents[index]) }
         Task {

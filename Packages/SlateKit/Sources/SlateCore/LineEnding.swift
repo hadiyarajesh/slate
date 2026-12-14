@@ -56,10 +56,16 @@ public enum LineEnding: String, Codable, Sendable, CaseIterable, Hashable {
 
     /// Converts every line break (CRLF, CR or LF) to `\n`.
     public static func normalize(_ text: String) -> String {
-        guard text.utf8.contains(0x0D) else { return text }
+        guard containsCarriageReturn(text) else { return text }
         return text
             .replacingOccurrences(of: "\r\n", with: "\n")
             .replacingOccurrences(of: "\r", with: "\n")
+    }
+
+    private static func containsCarriageReturn(_ text: String) -> Bool {
+        text.utf8.withContiguousStorageIfAvailable { bytes in
+            bytes.baseAddress.map { memchr($0, 0x0D, bytes.count) != nil } ?? false
+        } ?? text.utf8.contains(0x0D)
     }
 
     /// Converts `\n` line breaks to this style.

@@ -15,7 +15,8 @@ import SlateResources
 /// TextKit 2 rendering attributes would avoid touching the storage, but NSTextView doesn't reliably
 /// redraw lines whose rendering attributes change, so some lines kept stale colors.
 final class SyntaxHighlighter {
-    /// Files longer than this (UTF-16 units) stay plain.
+    /// Files longer than this (UTF-16 units) stay plain, unless their language has no multi-line
+    /// constructs (logs, YAML): coloring a line far down would mean scanning everything above it.
     static let maxDocumentLength = 4_000_000
     /// Very long lines (minified JSON) are colored only up to here.
     static let maxLineLength = 5_000
@@ -55,7 +56,7 @@ final class SyntaxHighlighter {
 
     /// Starts over, e.g. after the whole text or the font was replaced.
     func reset() {
-        let effective = length <= Self.maxDocumentLength ? requested : nil
+        let effective = canColor(requested) ? requested : nil
         if effective != language {
             language = effective
             scanner = effective.map(SyntaxScanner.init)
@@ -70,6 +71,11 @@ final class SyntaxHighlighter {
             stale = IndexSet(integersIn: 0..<max(length, 1))
             refreshVisible()
         }
+    }
+
+    private func canColor(_ language: SyntaxLanguage?) -> Bool {
+        guard let language else { return false }
+        return !language.hasMultilineConstructs || length <= Self.maxDocumentLength
     }
 
     /// Called from the text storage delegate once the line index has been patched. TextKit is mid
@@ -99,7 +105,7 @@ final class SyntaxHighlighter {
 
     /// Colors stale lines that are on screen or about to be (AppKit draws ahead while scrolling).
     func refreshVisible() {
-        if (language != nil) != (requested != nil && length <= Self.maxDocumentLength) { return reset() }
+        if (language != nil) != canColor(requested) { return reset() }
         guard let scanner, let storage = textStorage else { return }
         resolvePendingCheck(storage: storage)
         guard !stale.isEmpty else { return }

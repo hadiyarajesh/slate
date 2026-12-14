@@ -29,7 +29,9 @@ public struct Indentation: Hashable, Codable, Sendable {
         var tabLines = 0
         var spaceCounts: [Int] = []
         var linesSeen = 0
-        for line in text.split(separator: "\n", maxSplits: 2000, omittingEmptySubsequences: true) {
+        // `maxSplits` leaves the rest of the text as one last element; skip it, or a huge file
+        // gets its whole remainder counted character by character.
+        for line in text.split(separator: "\n", maxSplits: 2000, omittingEmptySubsequences: true).prefix(2000) {
             linesSeen += 1
             if line.first == "\t" {
                 tabLines += 1

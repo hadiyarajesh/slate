@@ -25,6 +25,24 @@ public struct LineIndex: Sendable, Equatable {
         self.lineStarts = starts
     }
 
+    /// Scans the UTF-8 bytes of a native string, counting UTF-16 units as it goes. About four
+    /// times faster than searching an NSString, which matters when opening very large files.
+    public init(text: String) {
+        var text = text
+        var starts = [0]
+        text.withUTF8 { bytes in
+            starts.reserveCapacity(max(16, bytes.count / 40))
+            var utf16 = 0
+            for byte in bytes {
+                // Every byte except a continuation byte starts a scalar; four-byte scalars take
+                // two UTF-16 units (a surrogate pair).
+                if byte & 0xC0 != 0x80 { utf16 &+= byte >= 0xF0 ? 2 : 1 }
+                if byte == 0x0A { starts.append(utf16) }
+            }
+        }
+        self.lineStarts = starts
+    }
+
     public var lineCount: Int { lineStarts.count }
 
     /// 0-based line containing `offset`.

@@ -40,7 +40,7 @@ public enum TextCodec {
             encoding = TextEncoding(bomEncoding, hasBOM: true)
         } else {
             if data.prefix(8000).contains(0) { throw TextCodecError.binary }
-            if let text = String(data: data, encoding: .utf8) {
+            if let text = String(validating: data, as: UTF8.self) {
                 raw = text
                 encoding = .utf8
             } else {
