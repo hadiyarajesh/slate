@@ -40,13 +40,15 @@ final class EditorContainerView: NSView {
     }
 
     // A new pane's container starts at zero size, and SwiftUI resizes it without a layout pass,
-    // so the scroll view follows every size change here and the editor rewraps to the new width.
+    // so the scroll view follows every size change here. The editor rewraps when the width
+    // changes and keeps its top line when only the height (and the toolbar inset) does.
     override func setFrameSize(_ newSize: NSSize) {
-        let oldWidth = frame.width
+        let isShowing = current?.scrollView.superview === self
+        if isShowing, newSize.width != frame.width { current?.containerWillResize() }
         super.setFrameSize(newSize)
-        guard let current, current.scrollView.superview === self else { return }
+        guard let current, isShowing else { return }
         current.scrollView.frame = bounds
-        if bounds.width > 0, bounds.width != oldWidth { current.containerDidResize() }
+        if bounds.width > 0, bounds.height > 0 { current.containerDidResize() }
     }
 
     override func viewDidMoveToWindow() {

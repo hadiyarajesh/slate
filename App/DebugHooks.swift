@@ -56,6 +56,20 @@ enum DebugHooks {
         } else if workspace.documents.count <= 1 {
             for text in DemoContent.tabs { workspace.newTab(text: text) }
         }
+        if let action = environment["SLATE_DEMO_ACTION"] {
+            // Toggles the tab position, the preview or a split at SLATE_DEMO_ACTION_AT seconds (default 3),
+            // to record the transition frame by frame.
+            let delay = Double(environment["SLATE_DEMO_ACTION_AT"] ?? "") ?? 3
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                NSLog("DEBUGSTEP action %@", action)
+                switch action {
+                case "tabs": workspace.settings.tabsOnTop.toggle()
+                case "preview": if let document = workspace.selected { workspace.togglePreview(document) }
+                case "split": workspace.toggleSplit()
+                default: break
+                }
+            }
+        }
         if let pins = environment["SLATE_DEMO_PIN"] {
             // Comma-separated tab indices to pin, counted before pinning moves them.
             let targets = pins.split(separator: ",").compactMap { Int($0) }

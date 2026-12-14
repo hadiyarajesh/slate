@@ -225,6 +225,42 @@ public final class EditorController: NSObject {
 
     public var wrapsLines: Bool { settings.wrapLines && !isLargeFile }
 
+    private var lastContainerWidth: CGFloat = 0
+    private var pendingAnchor: (offset: Int, delta: CGFloat)?
+
+    /// Call just before the editor's container changes size. The text view follows the scroll
+    /// view's width on its own and reflows at once, so the line at the top must be read first.
+    public func containerWillResize() {
+        if wrapsLines, pendingAnchor == nil { pendingAnchor = topAnchor() }
+    }
+
+    /// The paragraph at the top of the view, and how far its top sits from the view's top.
+    private func topAnchor() -> (offset: Int, delta: CGFloat)? {
+        guard let layoutManager = textView.textLayoutManager, let content = layoutManager.textContentManager else { return nil }
+        let top = textView.visibleRect.minY - textView.textContainerOrigin.y
+        guard top > 0, let fragment = layoutManager.textLayoutFragment(for: CGPoint(x: 0, y: top)) else { return nil }
+        let offset = content.offset(from: layoutManager.documentRange.location, to: fragment.rangeInElement.location)
+        return (offset, fragment.layoutFragmentFrame.minY - top)
+    }
+
+    private func restore(_ anchor: (offset: Int, delta: CGFloat)) {
+        guard let layoutManager = textView.textLayoutManager, let content = layoutManager.textContentManager,
+              let location = content.location(layoutManager.documentRange.location, offsetBy: anchor.offset)
+        else { return }
+        // This runs on every frame of a sidebar animation. Near the top, lay out the text above for
+        // exact positions; further down, TextKit's estimate for the paragraph is what it draws at.
+        if anchor.offset < 50_000, let above = NSTextRange(location: layoutManager.documentRange.location, end: location) {
+            layoutManager.ensureLayout(for: above)
+        }
+        guard let fragment = layoutManager.textLayoutFragment(for: location) else { return }
+        let target = fragment.layoutFragmentFrame.minY - anchor.delta + textView.textContainerOrigin.y
+        let clip = scrollView.contentView
+        let shift = target - textView.visibleRect.minY
+        guard abs(shift) > 0.5 else { return }
+        clip.scroll(to: NSPoint(x: clip.bounds.minX, y: clip.bounds.minY + shift))
+        scrollView.reflectScrolledClipView(clip)
+    }
+
     /// The gutter's width decides the text's; wait for the scroll view to place the gutter.
     private func rewrapAfterRetile() {
         DispatchQueue.main.async { [weak self] in self?.applyWrap() }
@@ -233,7 +269,18 @@ public final class EditorController: NSObject {
     /// Call when the editor's container changes size (e.g. a split pane is dragged), so wrapped
     /// lines fit the new width.
     public func containerDidResize() {
-        if wrapsLines { applyWrap() }
+        let width = scrollView.frame.width
+        let anchor = pendingAnchor
+        pendingAnchor = nil
+        if width != lastContainerWidth {
+            lastContainerWidth = width
+            if wrapsLines {
+                // Rewrapping changes every line's height. Keep the paragraph at the top where it
+                // was, or the view lands on other text whenever the sidebar opens or closes.
+                applyWrap()
+                if let anchor { restore(anchor) }
+            }
+        }
         highlighter?.refreshVisible()
         updateBracketMatch()
     }
