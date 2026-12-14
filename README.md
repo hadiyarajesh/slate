@@ -15,8 +15,16 @@ unsaved tabs when you quit the app or restart your Mac.
   restored.
 - **Keep tabs in the sidebar or along the top.** Drag tabs to reorder them. Press ⌘1–9 to jump to a
   tab or ⌃⇥ to go to the next one. Press ⇧⌘T to reopen a closed tab.
-- **Handles large files.** Logs and data files of 100 MB open and scroll smoothly.
+- **Handles large files.** Logs and data files of 100 MB open in a moment and scroll smoothly.
+- **Syntax coloring** for Swift, Kotlin and Java, JavaScript and TypeScript, Python, SQL, shell,
+  JSON, YAML, HTML and XML, Markdown, and logs. Matching brackets are outlined.
+- **Preview JSON and Markdown.** Switch between the raw text and a rendered preview with ⌥⌘P.
+- **Text tools.** Format or minify JSON, sort lines, remove duplicates, change case, and encode or
+  decode Base64 and URLs from the palette.
+- **Split the window** with ⌘\ to see two tabs side by side, or two parts of one file.
+- **Pin tabs** to keep them at the top of the list.
 - **Find and replace as you type.** Use regular expressions, match case, or match whole words.
+  Press ⇧⌘F to search all open tabs.
 - **Run commands from the palette.** Press ⇧⌘P to run any command. Press ⌘P to switch tabs or jump
   to a line.
 - **File settings are detected automatically.** Slate detects encoding, line endings, and
@@ -27,7 +35,7 @@ unsaved tabs when you quit the app or restart your Mac.
 ## Install
 
 Download the latest DMG from [Releases](../../releases/latest). Open it and drag Slate to your
-Applications folder. Slate is signed and notarized by Apple.
+Applications folder. Slate is signed and notarized by Apple, and it updates itself.
 
 Requires macOS 26 or later.
 
