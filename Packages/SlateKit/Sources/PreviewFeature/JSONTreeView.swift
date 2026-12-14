@@ -36,8 +36,10 @@ final class JSONNode {
 /// copies the selected value as JSON.
 struct JSONTreeView: NSViewRepresentable {
     let root: JSONValue
+    /// The editor's font size; the parent rebuilds the view when it changes.
+    var fontSize: CGFloat = 13
 
-    func makeCoordinator() -> Coordinator { Coordinator() }
+    func makeCoordinator() -> Coordinator { Coordinator(fontSize: fontSize) }
 
     func makeNSView(context: Context) -> NSScrollView {
         let outline = CopyingOutlineView()
@@ -48,7 +50,8 @@ struct JSONTreeView: NSViewRepresentable {
         outline.headerView = nil
         outline.style = .plain
         outline.rowSizeStyle = .custom
-        outline.rowHeight = 22
+        outline.rowHeight = ceil(fontSize * 1.75)
+        outline.menu = Self.contextMenu()
         outline.indentationPerLevel = 16
         outline.backgroundColor = .clear
         outline.usesAlternatingRowBackgroundColors = false
@@ -67,11 +70,25 @@ struct JSONTreeView: NSViewRepresentable {
         return scrollView
     }
 
+    private static func contextMenu() -> NSMenu {
+        let menu = NSMenu()
+        menu.addItem(withTitle: Strings.Preview.copyValue, action: #selector(CopyingOutlineView.copyClicked(_:)), keyEquivalent: "")
+        menu.addItem(.separator())
+        menu.addItem(withTitle: Strings.Preview.expandAll, action: #selector(CopyingOutlineView.expandAllClicked(_:)), keyEquivalent: "")
+        menu.addItem(withTitle: Strings.Preview.collapseAll, action: #selector(CopyingOutlineView.collapseAllClicked(_:)), keyEquivalent: "")
+        return menu
+    }
+
     /// The parent gives each parse its own view identity, so there is nothing to update.
     func updateNSView(_ scrollView: NSScrollView, context: Context) {}
 
     final class Coordinator: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate {
         var root: JSONNode?
+        let font: NSFont
+
+        init(fontSize: CGFloat) {
+            font = .monospacedSystemFont(ofSize: fontSize, weight: .regular)
+        }
 
         func show(_ value: JSONValue, in outline: NSOutlineView) {
             root = JSONNode(key: nil, value: value)
@@ -104,7 +121,13 @@ struct JSONTreeView: NSViewRepresentable {
             guard let node = item as? JSONNode else { return nil }
             let identifier = NSUserInterfaceItemIdentifier("row")
             let cell = outlineView.makeView(withIdentifier: identifier, owner: nil) as? NSTableCellView ?? Self.makeCell(identifier)
-            cell.textField?.attributedStringValue = Self.label(for: node, isExpanded: outlineView.isItemExpanded(node))
+            cell.textField?.attributedStringValue = label(for: node, isExpanded: outlineView.isItemExpanded(node))
+            // Long strings are cut to one line; the full value shows on hover.
+            if case .string(let raw) = node.value, raw.utf8.count > 40 {
+                cell.toolTip = String(JSONValue.unescape(raw).prefix(2000))
+            } else {
+                cell.toolTip = nil
+            }
             return cell
         }
 
@@ -124,6 +147,11 @@ struct JSONTreeView: NSViewRepresentable {
             cell.identifier = identifier
             let field = NSTextField(labelWithString: "")
             field.lineBreakMode = .byTruncatingTail
+            field.maximumNumberOfLines = 1
+            field.cell?.usesSingleLineMode = true
+            field.cell?.truncatesLastVisibleLine = true
+            // Let the column's width win, so long values truncate instead of overflowing.
+            field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
             field.translatesAutoresizingMaskIntoConstraints = false
             field.allowsDefaultTighteningForTruncation = false
             cell.addSubview(field)
@@ -136,12 +164,18 @@ struct JSONTreeView: NSViewRepresentable {
             return cell
         }
 
-        private static let font = NSFont.monospacedSystemFont(ofSize: 12.5, weight: .regular)
+        /// One line, cut at the end: an attributed string's own paragraph style would wrap it.
+        private static let singleLine: NSParagraphStyle = {
+            let style = NSMutableParagraphStyle()
+            style.lineBreakMode = .byTruncatingTail
+            return style
+        }()
 
-        static func label(for node: JSONNode, isExpanded: Bool) -> NSAttributedString {
+        func label(for node: JSONNode, isExpanded: Bool) -> NSAttributedString {
             let text = NSMutableAttributedString()
+            let font = font
             func add(_ string: String, _ color: NSColor) {
-                text.append(NSAttributedString(string: string, attributes: [.font: font, .foregroundColor: color]))
+                text.append(NSAttributedString(string: string, attributes: [.font: font, .foregroundColor: color, .paragraphStyle: Self.singleLine]))
             }
             if let key = node.key {
                 add(key, node.isIndex ? .secondaryLabelColor : Theme.Syntax.key.color)
@@ -149,11 +183,13 @@ struct JSONTreeView: NSViewRepresentable {
             }
             switch node.value {
             case .object(let members):
-                add(isExpanded ? "{" : members.isEmpty ? "{}" : "{ \(summary(members.count, open: "{")) }", .secondaryLabelColor)
+                add(isExpanded ? "{" : members.isEmpty ? "{}" : "{ \(Self.summary(members.count, open: "{")) }", .secondaryLabelColor)
             case .array(let items):
-                add(isExpanded ? "[" : items.isEmpty ? "[]" : "[ \(summary(items.count, open: "[")) ]", .secondaryLabelColor)
+                add(isExpanded ? "[" : items.isEmpty ? "[]" : "[ \(Self.summary(items.count, open: "[")) ]", .secondaryLabelColor)
             case .string(let raw):
-                add("\"\(JSONValue.unescape(raw).replacingOccurrences(of: "\n", with: "⏎"))\"", Theme.Syntax.string.color)
+                // Only the start of a long string fits on the row anyway.
+                let shown = JSONValue.unescape(String(raw.prefix(1000))).replacingOccurrences(of: "\n", with: "⏎")
+                add("\"\(shown)\"", Theme.Syntax.string.color)
             case .number(let raw): add(raw, Theme.Syntax.number.color)
             case .bool(let value): add(value ? "true" : "false", Theme.Syntax.keyword.color)
             case .null: add("null", Theme.Syntax.keyword.color)
@@ -167,10 +203,24 @@ struct JSONTreeView: NSViewRepresentable {
     }
 }
 
-/// Copies the selected value as JSON with ⌘C.
+/// Copies the selected value as JSON with ⌘C, and backs the context menu.
 final class CopyingOutlineView: NSOutlineView {
     @objc func copy(_ sender: Any?) {
-        guard let node = item(atRow: selectedRow) as? JSONNode else { return }
+        copyValue(atRow: selectedRow)
+    }
+
+    @objc func copyClicked(_ sender: Any?) { copyValue(atRow: clickedRow) }
+
+    @objc func expandAllClicked(_ sender: Any?) {
+        if clickedRow >= 0 { expandItem(item(atRow: clickedRow), expandChildren: true) }
+    }
+
+    @objc func collapseAllClicked(_ sender: Any?) {
+        if clickedRow >= 0 { collapseItem(item(atRow: clickedRow), collapseChildren: true) }
+    }
+
+    private func copyValue(atRow row: Int) {
+        guard let node = item(atRow: row) as? JSONNode else { return }
         let text: String
         if case .string(let raw) = node.value {
             text = JSONValue.unescape(raw)
@@ -183,6 +233,10 @@ final class CopyingOutlineView: NSOutlineView {
 
     override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
         if item.action == #selector(copy(_:)) { return selectedRow >= 0 }
+        if item.action == #selector(expandAllClicked(_:)) || item.action == #selector(collapseAllClicked(_:)) {
+            return (self.item(atRow: clickedRow) as? JSONNode)?.isContainer == true
+        }
+        if item.action == #selector(copyClicked(_:)) { return clickedRow >= 0 }
         return super.validateUserInterfaceItem(item)
     }
 }

@@ -64,7 +64,15 @@ public enum Theme {
 
     public static let editorBackgroundColor = Color(nsColor: .textBackgroundColor)
     public static let tabBarBackground = Color.black.opacity(0.12)
+    /// A find-in-tabs match inside a palette row, on a plain and on a selected row.
+    public static let paletteMatchFill = Color.yellow.opacity(0.35)
+    public static let paletteMatchSelectedFill = Color.white.opacity(0.3)
     public static let paneHeaderFill = Color.primary.opacity(0.03)
+    /// The invalid-JSON excerpt: its card, the line with the problem, and the problem itself.
+    public static let excerptFill = Color.primary.opacity(0.04)
+    public static let errorLineFill = Color.red.opacity(0.12)
+    public static let errorMarkFill = Color.red.opacity(0.75)
+    public static let errorMarkText = Color.white
     public static let paneHeaderFocusedFill = Color.primary.opacity(0.06)
     public static let tabDivider = Color.primary.opacity(0.14)
     public static let tabHoverFill = Color.primary.opacity(0.07)

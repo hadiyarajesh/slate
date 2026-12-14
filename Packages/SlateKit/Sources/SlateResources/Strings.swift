@@ -219,6 +219,9 @@ public enum Strings {
         public static var raw: String { String(localized: "preview.raw", defaultValue: "Raw", bundle: .module, comment: "Switch segment: show the text") }
         public static var preview: String { String(localized: "preview.preview", defaultValue: "Preview", bundle: .module, comment: "Switch segment: show the rendered preview") }
         public static var invalidJSONTitle: String { String(localized: "preview.invalidJSONTitle", defaultValue: "This JSON isn't valid", bundle: .module, comment: "Preview title when JSON can't be parsed") }
+        public static var copyValue: String { String(localized: "preview.copyValue", defaultValue: "Copy", bundle: .module, comment: "JSON tree context menu: copy the value as JSON") }
+        public static var expandAll: String { String(localized: "preview.expandAll", defaultValue: "Expand All", bundle: .module, comment: "JSON tree context menu: open everything inside this item") }
+        public static var collapseAll: String { String(localized: "preview.collapseAll", defaultValue: "Collapse All", bundle: .module, comment: "JSON tree context menu: close this item and everything inside it") }
         public static var showProblem: String { String(localized: "preview.showProblem", defaultValue: "Show in Text", bundle: .module, comment: "Button: go to the JSON problem in the text") }
         public static func problemLocation(_ line: Int, _ column: Int, _ problem: String) -> String {
             String(localized: "preview.problemLocation", defaultValue: "Line \(line), column \(column): \(problem)", bundle: .module, comment: "Where JSON stops being valid")

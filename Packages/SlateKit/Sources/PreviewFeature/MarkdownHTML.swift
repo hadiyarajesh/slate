@@ -10,14 +10,15 @@ import SlateResources
 /// The preview loads nothing from the network or disk, so images show as a labeled placeholder
 /// instead of a broken image. Raw HTML in the Markdown is kept; scripts don't run.
 nonisolated enum MarkdownHTML {
-    static func page(for markdown: String) -> String {
+    static func page(for markdown: String, fontSize: CGFloat = 13) -> String {
         var writer = Writer()
         writer.visit(Document(parsing: markdown))
         return """
         <!DOCTYPE html>
         <html><head><meta charset="utf-8">
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-        <style>\(Theme.Syntax.cssVariables)
+        <style>:root { --font-size: \(Int((fontSize + 1).rounded()))px; }
+        \(Theme.Syntax.cssVariables)
         \(stylesheet)</style></head>
         <body><article>\(writer.result)</article></body></html>
         """
@@ -210,7 +211,7 @@ nonisolated enum MarkdownHTML {
     @media (prefers-color-scheme: dark) { :root { --text: #e8e8ea; --muted: #98989d; --line: rgba(255,255,255,.12);
       --code-bg: rgba(255,255,255,.06); --link: #5aa9ff; --chip: rgba(255,255,255,.08); } }
     html { background: transparent; }
-    body { margin: 0; font: 14px/1.6 -apple-system, BlinkMacSystemFont, sans-serif; color: var(--text);
+    body { margin: 0; font: var(--font-size)/1.6 -apple-system, BlinkMacSystemFont, sans-serif; color: var(--text);
       -webkit-font-smoothing: antialiased; }
     article { max-width: 760px; margin: 0 auto; padding: 28px 36px 64px; }
     h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 1.6em 0 .6em; font-weight: 650; }

@@ -1525,6 +1525,42 @@
         }
       }
     },
+    "preview.collapseAll" : {
+      "comment" : "JSON tree context menu: close this item and everything inside it",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Collapse All"
+          }
+        }
+      }
+    },
+    "preview.copyValue" : {
+      "comment" : "JSON tree context menu: copy the value as JSON",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Copy"
+          }
+        }
+      }
+    },
+    "preview.expandAll" : {
+      "comment" : "JSON tree context menu: open everything inside this item",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Expand All"
+          }
+        }
+      }
+    },
     "preview.invalidJSONTitle" : {
       "comment" : "Preview title when JSON can't be parsed",
       "extractionState" : "extracted_with_value",

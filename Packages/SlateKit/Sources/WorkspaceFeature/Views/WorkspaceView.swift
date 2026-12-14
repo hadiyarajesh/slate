@@ -217,6 +217,7 @@ struct PaneView: View {
                 ZStack(alignment: .topTrailing) {
                     if let kind = document.previewKind, document.isPreviewing {
                         PreviewView(kind: kind, revision: document.previewRevision,
+                                    fontSize: workspace.settings.editor.fontSize,
                                     text: { [editor] in editor.text },
                                     showProblem: { [workspace] offset in workspace.showInText(document, at: offset) })
                             .id(document.id)
