@@ -14,6 +14,10 @@ public final class EditorController: NSObject {
 
     public var onTextChange: (() -> Void)?
     public var onSelectionChange: (() -> Void)?
+    /// Opens files dropped on the text as tabs.
+    public var onOpenFiles: (([URL]) -> Void)? {
+        didSet { textView.onOpenFiles = onOpenFiles }
+    }
     /// Called when this editor's text view takes keyboard focus.
     public var onFocus: (() -> Void)? {
         didSet { textView.onFocus = onFocus }
@@ -48,6 +52,7 @@ public final class EditorController: NSObject {
         let mirror = EditorController(contentStorage: contentStorage, source: self, text: nil, lineIndex: lineIndex,
                                       indentation: indentation, settings: settings, selection: textView.selectedRange())
         mirror.onTextChange = onTextChange
+        mirror.onOpenFiles = onOpenFiles
         mirror.setLanguage(language)
         mirrors.add(mirror)
         return mirror

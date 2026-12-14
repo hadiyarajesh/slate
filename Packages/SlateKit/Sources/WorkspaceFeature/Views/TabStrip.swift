@@ -107,9 +107,7 @@ private struct TabItem: View {
         .contextMenu { TabContextMenu(workspace: workspace, document: document) }
         .draggable(document.id.uuidString)
         .dropDestination(for: String.self) { items, _ in
-            guard let id = items.first.flatMap(UUID.init(uuidString:)) else { return false }
-            withAnimation(.snappy) { workspace.moveDocument(id, before: document.id) }
-            return true
+            withAnimation(.snappy) { workspace.handleTabDrop(items, before: document.id) }
         }
         .help(document.fileURL?.path ?? document.displayName)
     }

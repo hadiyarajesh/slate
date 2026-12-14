@@ -31,9 +31,7 @@ struct SidebarView: View {
                         .contextMenu { TabContextMenu(workspace: workspace, document: document) }
                         .draggable(document.id.uuidString)
                         .dropDestination(for: String.self) { items, _ in
-                            guard let id = items.first.flatMap(UUID.init(uuidString:)) else { return false }
-                            withAnimation(.snappy) { workspace.moveDocument(id, before: document.id) }
-                            return true
+                            withAnimation(.snappy) { workspace.handleTabDrop(items, before: document.id) }
                         }
                 }
             }
@@ -42,9 +40,7 @@ struct SidebarView: View {
             // Dropping below the last tab moves the dragged tab to the end.
             Color.clear.frame(height: 80)
                 .dropDestination(for: String.self) { items, _ in
-                    guard let id = items.first.flatMap(UUID.init(uuidString:)) else { return false }
-                    withAnimation(.snappy) { workspace.moveDocument(id, before: nil) }
-                    return true
+                    withAnimation(.snappy) { workspace.handleTabDrop(items, before: nil) }
                 }
         }
         .scrollIndicators(.automatic)

@@ -16,6 +16,23 @@ extension Workspace {
     }
 
     /// Opens files in new tabs, or selects a tab that already has the file. A blank untitled tab is reused.
+    /// Handles text dropped on a tab: another tab's id moves that tab before `target` (nil for the
+    /// end), and a file's URL or path opens it, since a file dragged in can arrive as text too.
+    @discardableResult
+    public func handleTabDrop(_ items: [String], before target: UUID?) -> Bool {
+        if let id = items.first.flatMap(UUID.init(uuidString:)) {
+            moveDocument(id, before: target)
+            return true
+        }
+        let files = items.compactMap { item -> URL? in
+            if let url = URL(string: item), url.isFileURL { return url }
+            return item.hasPrefix("/") ? URL(fileURLWithPath: item) : nil
+        }
+        guard !files.isEmpty else { return false }
+        open(files)
+        return true
+    }
+
     public func open(_ urls: [URL]) {
         for url in urls {
             let standardized = url.standardizedFileURL

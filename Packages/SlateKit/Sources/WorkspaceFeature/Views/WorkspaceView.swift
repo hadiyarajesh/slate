@@ -27,6 +27,14 @@ public struct WorkspaceView: View {
         .navigationTitle(workspace.selected?.displayName ?? AppInfo.name)
         .navigationSubtitle(subtitle)
         .overlay(alignment: .top) { palette }
+        // Files dropped anywhere outside the text (the sidebar, the tab bar, the start page) open
+        // as tabs; the text view handles drops on itself.
+        .dropDestination(for: URL.self) { urls, _ in
+            let files = urls.filter(\.isFileURL)
+            guard !files.isEmpty else { return false }
+            workspace.open(files)
+            return true
+        }
         .onChange(of: columnVisibility) {
             let onTop = columnVisibility == .detailOnly
             if workspace.settings.tabsOnTop != onTop { workspace.settings.tabsOnTop = onTop }

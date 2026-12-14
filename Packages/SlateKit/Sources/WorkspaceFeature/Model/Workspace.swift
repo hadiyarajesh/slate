@@ -264,6 +264,7 @@ public final class Workspace {
             self.textDidChange(in: document)
         }
         editor.onSelectionChange = { [weak self] in self?.scheduleSnapshot() }
+        editor.onOpenFiles = { [weak self] urls in self?.open(urls) }
         editor.onFocus = { [weak self, weak document] in
             guard let self, let document else { return }
             // With one tab in both panes, this editor is the left one; the right one is a mirror.

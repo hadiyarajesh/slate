@@ -10,6 +10,31 @@ public final class EditorTextView: NSTextView {
     private var lastHighlightRect: NSRect?
     /// Called when the view takes keyboard focus, so a split view knows which pane is active.
     var onFocus: (() -> Void)?
+    /// Files dropped on the text open as tabs. Holding Option inserts their paths instead,
+    /// which is what NSTextView does on its own.
+    var onOpenFiles: (([URL]) -> Void)?
+
+    // MARK: Dropped files
+
+    private func droppedFiles(_ info: any NSDraggingInfo) -> [URL]? {
+        guard onOpenFiles != nil, !NSEvent.modifierFlags.contains(.option) else { return nil }
+        let urls = info.draggingPasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL]
+        return urls?.isEmpty == false ? urls : nil
+    }
+
+    public override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
+        droppedFiles(sender) != nil ? .copy : super.draggingEntered(sender)
+    }
+
+    public override func draggingUpdated(_ sender: any NSDraggingInfo) -> NSDragOperation {
+        droppedFiles(sender) != nil ? .copy : super.draggingUpdated(sender)
+    }
+
+    public override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
+        guard let urls = droppedFiles(sender) else { return super.performDragOperation(sender) }
+        onOpenFiles?(urls)
+        return true
+    }
 
     public override func becomeFirstResponder() -> Bool {
         let accepted = super.becomeFirstResponder()
