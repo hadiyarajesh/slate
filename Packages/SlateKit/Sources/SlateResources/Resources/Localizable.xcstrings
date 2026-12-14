@@ -673,6 +673,18 @@
         }
       }
     },
+    "command.showPreview" : {
+      "comment" : "Menu and palette: render JSON or Markdown",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Show Preview"
+          }
+        }
+      }
+    },
     "command.showPreviousTab" : {
       "comment" : "Window menu",
       "extractionState" : "extracted_with_value",
@@ -681,6 +693,18 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Show Previous Tab"
+          }
+        }
+      }
+    },
+    "command.showRawText" : {
+      "comment" : "Menu and palette: back to the text from the preview",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Show Raw Text"
           }
         }
       }
@@ -1045,6 +1069,210 @@
         }
       }
     },
+    "json.endedExpectingValue" : {
+      "comment" : "Why JSON is invalid",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Expected a value, but the text ended"
+          }
+        }
+      }
+    },
+    "json.endedInArray" : {
+      "comment" : "Why JSON is invalid",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Expected “,” or “]”, but the text ended"
+          }
+        }
+      }
+    },
+    "json.endedInObject" : {
+      "comment" : "Why JSON is invalid",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Expected “,” or “}”, but the text ended"
+          }
+        }
+      }
+    },
+    "json.expectedArraySeparator" : {
+      "comment" : "Why JSON is invalid",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Expected “,” or “]”"
+          }
+        }
+      }
+    },
+    "json.expectedColon" : {
+      "comment" : "Why JSON is invalid",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Expected “:” after the key"
+          }
+        }
+      }
+    },
+    "json.expectedDigit" : {
+      "comment" : "Why JSON is invalid",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Expected a digit"
+          }
+        }
+      }
+    },
+    "json.expectedExponent" : {
+      "comment" : "Why JSON is invalid",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Expected a digit in the exponent"
+          }
+        }
+      }
+    },
+    "json.expectedFraction" : {
+      "comment" : "Why JSON is invalid",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Expected a digit after the decimal point"
+          }
+        }
+      }
+    },
+    "json.expectedKey" : {
+      "comment" : "Why JSON is invalid",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Expected a key in quotes"
+          }
+        }
+      }
+    },
+    "json.expectedObjectSeparator" : {
+      "comment" : "Why JSON is invalid",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Expected “,” or “}”"
+          }
+        }
+      }
+    },
+    "json.expectedValue" : {
+      "comment" : "Why JSON is invalid",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Expected a value"
+          }
+        }
+      }
+    },
+    "json.nestedTooDeeply" : {
+      "comment" : "Why JSON is invalid",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nested too deeply"
+          }
+        }
+      }
+    },
+    "json.stringSpansLines" : {
+      "comment" : "Why JSON is invalid",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A string can't span lines; close the quote"
+          }
+        }
+      }
+    },
+    "json.trailingCommaArray" : {
+      "comment" : "Why JSON is invalid",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Remove the comma before “]”"
+          }
+        }
+      }
+    },
+    "json.trailingCommaObject" : {
+      "comment" : "Why JSON is invalid",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Remove the comma before “}”"
+          }
+        }
+      }
+    },
+    "json.unclosedString" : {
+      "comment" : "Why JSON is invalid",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This string has no closing quote"
+          }
+        }
+      }
+    },
+    "json.unexpectedText" : {
+      "comment" : "Why JSON is invalid",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Unexpected text after the JSON value"
+          }
+        }
+      }
+    },
     "language.log" : {
       "comment" : "Language name: log files",
       "extractionState" : "extracted_with_value",
@@ -1185,6 +1413,126 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Go to tab, or :line"
+          }
+        }
+      }
+    },
+    "preview.invalidJSONTitle" : {
+      "comment" : "Preview title when JSON can't be parsed",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This JSON isn't valid"
+          }
+        }
+      }
+    },
+    "preview.itemCount" : {
+      "comment" : "Collapsed JSON array summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%lld items"
+          }
+        }
+      }
+    },
+    "preview.itemCountOne" : {
+      "comment" : "Collapsed JSON array with one item",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "1 item"
+          }
+        }
+      }
+    },
+    "preview.keyCount" : {
+      "comment" : "Collapsed JSON object summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%lld keys"
+          }
+        }
+      }
+    },
+    "preview.keyCountOne" : {
+      "comment" : "Collapsed JSON object with one key",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "1 key"
+          }
+        }
+      }
+    },
+    "preview.mode" : {
+      "comment" : "Accessibility label for the Raw / Preview switch",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "View"
+          }
+        }
+      }
+    },
+    "preview.preview" : {
+      "comment" : "Switch segment: show the rendered preview",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Preview"
+          }
+        }
+      }
+    },
+    "preview.problemLocation" : {
+      "comment" : "Where JSON stops being valid",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Line %1$lld, column %2$lld: %3$@"
+          }
+        }
+      }
+    },
+    "preview.raw" : {
+      "comment" : "Switch segment: show the text",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Raw"
+          }
+        }
+      }
+    },
+    "preview.showProblem" : {
+      "comment" : "Button: go to the JSON problem in the text",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Show in Text"
           }
         }
       }
@@ -1641,6 +1989,222 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Untitled"
+          }
+        }
+      }
+    },
+    "textTools.base64NotText" : {
+      "comment" : "Shown when Base64 decodes to non-UTF-8 data",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This Base64 decodes to binary data, not text."
+          }
+        }
+      }
+    },
+    "textTools.decodeBase64" : {
+      "comment" : "Text tool",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Decode Base64"
+          }
+        }
+      }
+    },
+    "textTools.decodeURL" : {
+      "comment" : "Text tool",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "URL Decode"
+          }
+        }
+      }
+    },
+    "textTools.encodeBase64" : {
+      "comment" : "Text tool",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Encode Base64"
+          }
+        }
+      }
+    },
+    "textTools.encodeURL" : {
+      "comment" : "Text tool",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "URL Encode"
+          }
+        }
+      }
+    },
+    "textTools.formatJSON" : {
+      "comment" : "Text tool",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Format JSON"
+          }
+        }
+      }
+    },
+    "textTools.invalidJSON" : {
+      "comment" : "Shown when formatting JSON fails",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Invalid JSON on line %1$lld, column %2$lld: %3$@"
+          }
+        }
+      }
+    },
+    "textTools.lowercase" : {
+      "comment" : "Text tool",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Make Lowercase"
+          }
+        }
+      }
+    },
+    "textTools.minifyJSON" : {
+      "comment" : "Text tool",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Minify JSON"
+          }
+        }
+      }
+    },
+    "textTools.notBase64" : {
+      "comment" : "Shown when Base64 decoding fails",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This isn't valid Base64."
+          }
+        }
+      }
+    },
+    "textTools.notURLEncoded" : {
+      "comment" : "Shown when URL decoding fails",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This isn't valid URL-encoded text."
+          }
+        }
+      }
+    },
+    "textTools.removeDuplicateLines" : {
+      "comment" : "Text tool",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Remove Duplicate Lines"
+          }
+        }
+      }
+    },
+    "textTools.reverseLines" : {
+      "comment" : "Text tool",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Reverse Lines"
+          }
+        }
+      }
+    },
+    "textTools.section" : {
+      "comment" : "Command palette section",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Text Tools"
+          }
+        }
+      }
+    },
+    "textTools.sortLines" : {
+      "comment" : "Text tool",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sort Lines"
+          }
+        }
+      }
+    },
+    "textTools.titleCase" : {
+      "comment" : "Text tool",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Make Title Case"
+          }
+        }
+      }
+    },
+    "textTools.trimTrailingWhitespace" : {
+      "comment" : "Text tool",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Trim Trailing Whitespace"
+          }
+        }
+      }
+    },
+    "textTools.uppercase" : {
+      "comment" : "Text tool",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Make Uppercase"
           }
         }
       }

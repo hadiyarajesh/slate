@@ -18,24 +18,43 @@ public enum Theme {
 
     // MARK: Syntax colors (AppKit), tuned separately for light and dark
 
-    public enum Syntax {
-        public static let keyword = adaptive(light: 0xAD3DA4, dark: 0xFF7AB2)
-        public static let type = adaptive(light: 0x6C36A9, dark: 0xD0A8FF)
-        public static let string = adaptive(light: 0xC41A16, dark: 0xFF8170)
-        public static let number = adaptive(light: 0x1C00CF, dark: 0xD9C97C)
-        public static let comment = adaptive(light: 0x707F8C, dark: 0x7F8C98)
-        public static let key = adaptive(light: 0x0B6E80, dark: 0x6BD3C9)
-        public static let tag = adaptive(light: 0x0F68A0, dark: 0x5DD8FF)
-        public static let attribute = adaptive(light: 0x8A5A00, dark: 0xFFA14F)
-        public static let error = adaptive(light: 0xD12F1B, dark: 0xFF6B5E)
-        public static let warning = adaptive(light: 0xB25E00, dark: 0xFFB340)
-    }
+    /// Syntax colors, shared by the editor and the Markdown preview's code blocks.
+    public enum Syntax: String, CaseIterable, Sendable {
+        case keyword, type, string, number, comment, key, tag, attribute, error, warning
 
-    private static func adaptive(light: UInt32, dark: UInt32) -> NSColor {
-        NSColor(name: nil) { appearance in
-            let hex = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light
-            return NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
-                           blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+        private var hex: (light: UInt32, dark: UInt32) {
+            switch self {
+            case .keyword: (0xAD3DA4, 0xFF7AB2)
+            case .type: (0x6C36A9, 0xD0A8FF)
+            case .string: (0xC41A16, 0xFF8170)
+            case .number: (0x1C00CF, 0xD9C97C)
+            case .comment: (0x707F8C, 0x7F8C98)
+            case .key: (0x0B6E80, 0x6BD3C9)
+            case .tag: (0x0F68A0, 0x5DD8FF)
+            case .attribute: (0x8A5A00, 0xFFA14F)
+            case .error: (0xD12F1B, 0xFF6B5E)
+            case .warning: (0xB25E00, 0xFFB340)
+            }
+        }
+
+        /// One shared instance per style, so equal colors compare equal and attribute runs merge.
+        public var color: NSColor { Self.colors[self]! }
+
+        private static let colors: [Syntax: NSColor] = Dictionary(uniqueKeysWithValues: allCases.map { style in
+            let hex = style.hex
+            return (style, NSColor(name: nil) { appearance in
+                let value = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? hex.dark : hex.light
+                return NSColor(srgbRed: CGFloat((value >> 16) & 0xFF) / 255, green: CGFloat((value >> 8) & 0xFF) / 255,
+                               blue: CGFloat(value & 0xFF) / 255, alpha: 1)
+            })
+        })
+
+        /// CSS custom properties (`--syntax-keyword` …) for light and dark appearance.
+        public static var cssVariables: String {
+            func block(_ dark: Bool) -> String {
+                allCases.map { "--syntax-\($0.rawValue): #\(String(format: "%06X", dark ? $0.hex.dark : $0.hex.light));" }.joined(separator: " ")
+            }
+            return ":root { \(block(false)) }\n@media (prefers-color-scheme: dark) { :root { \(block(true)) } }"
         }
     }
 

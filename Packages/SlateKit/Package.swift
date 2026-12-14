@@ -12,6 +12,9 @@ let package = Package(
         .library(name: "WorkspaceFeature", targets: ["WorkspaceFeature"]),
         .library(name: "SlateResources", targets: ["SlateResources"]),
     ],
+    dependencies: [
+        .package(url: "https://github.com/swiftlang/swift-markdown", from: "0.9.0"),
+    ],
     targets: [
         .target(name: "SlateResources", resources: [.process("Resources")]),
         .target(name: "SlateCore", dependencies: ["SlateResources"]),
@@ -20,8 +23,13 @@ let package = Package(
         .target(name: "FindFeature", dependencies: ["EditorKit", "SlateResources"], swiftSettings: mainActorByDefault),
         .target(name: "PaletteFeature", dependencies: ["SlateResources"], swiftSettings: mainActorByDefault),
         .target(
+            name: "PreviewFeature",
+            dependencies: ["SlateCore", "SlateResources", .product(name: "Markdown", package: "swift-markdown")],
+            swiftSettings: mainActorByDefault
+        ),
+        .target(
             name: "WorkspaceFeature",
-            dependencies: ["SlateCore", "SessionStore", "EditorKit", "FindFeature", "PaletteFeature", "SlateResources"],
+            dependencies: ["SlateCore", "SessionStore", "EditorKit", "FindFeature", "PaletteFeature", "PreviewFeature", "SlateResources"],
             swiftSettings: mainActorByDefault
         ),
         .testTarget(name: "SlateCoreTests", dependencies: ["SlateCore"]),

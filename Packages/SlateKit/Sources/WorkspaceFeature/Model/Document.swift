@@ -1,6 +1,7 @@
 import AppKit
 import EditorKit
 import Observation
+import PreviewFeature
 import SessionStore
 import SlateCore
 import SlateResources
@@ -22,6 +23,10 @@ public final class Document: Identifiable {
     /// What the text looks like, from its file name or, failing that, its first lines.
     public internal(set) var detectedLanguage: SyntaxLanguage?
     public internal(set) var isPinned = false
+    /// Showing the rendered preview instead of the text (JSON and Markdown only).
+    public internal(set) var isPreviewing = false
+    /// Bumped whenever the preview should read the text again.
+    public internal(set) var previewRevision = 0
 
     @ObservationIgnored var bookmark: Data?
     @ObservationIgnored var fileModificationDate: Date?
@@ -47,6 +52,12 @@ public final class Document: Identifiable {
         case .language(let language): language
         }
     }
+
+    /// What the tab can be previewed as, if anything.
+    public var previewKind: PreviewKind? { PreviewKind(language) }
+
+    /// Whether the preview is what's on screen right now.
+    public var showsPreview: Bool { isPreviewing && previewKind != nil }
 
     /// Re-detects the language; returns true if it changed.
     @discardableResult
@@ -103,7 +114,8 @@ public final class Document: Identifiable {
             encoding: encoding, lineEnding: lineEnding, indentation: indentation,
             selectionLocation: selection.location, selectionLength: selection.length,
             fileModificationDate: fileModificationDate,
-            language: languageChoice.recordValue, isPinned: isPinned ? true : nil
+            language: languageChoice.recordValue, isPinned: isPinned ? true : nil,
+            isPreviewing: isPreviewing ? true : nil
         )
     }
 

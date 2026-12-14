@@ -42,7 +42,7 @@ enum DebugHooks {
 
     // MARK: Demo scenes
 
-    /// `SLATE_DEMO_SCENE` = editor (default), find, palette, switcher, settings or start.
+    /// `SLATE_DEMO_SCENE` = editor (default), find, palette, switcher, settings, preview or start.
     /// `SLATE_DEMO_TAB` = index of the tab to select.
     private static func runDemo(_ workspace: Workspace) {
         if environment["SLATE_DEMO_SCENE"] == "start" { return runStartDemo(workspace) }
@@ -78,6 +78,13 @@ enum DebugHooks {
                 editor.textView.insertText(typed.replacingOccurrences(of: "\\n", with: "\n"), replacementRange: NSRange(location: 0, length: 0))
             }
         }
+        if let name = environment["SLATE_DEMO_TOOL"] {
+            // Runs a text tool on the selected tab after a moment, e.g. formatJSON.
+            Task {
+                try? await Task.sleep(for: .seconds(2))
+                workspace.runTextTool(named: name)
+            }
+        }
         let index = Int(environment["SLATE_DEMO_TAB"] ?? "") ?? 0
         if workspace.documents.indices.contains(index) { workspace.select(workspace.documents[index]) }
         Task {
@@ -91,6 +98,7 @@ enum DebugHooks {
             case "palette": workspace.showPalette(.commands)
             case "switcher": workspace.showPalette(.tabs)
             case "settings": openSettings()
+            case "preview": if let document = workspace.selected { workspace.togglePreview(document) }
             default: break
             }
             NSLog("DEBUGSTEP scene ready")

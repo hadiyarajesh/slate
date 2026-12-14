@@ -34,7 +34,9 @@ targets:
         com.apple.security.app-sandbox: true
         com.apple.security.files.user-selected.read-write: true
         com.apple.security.files.bookmarks.app-scope: true
-        # Sparkle's installer and downloader run as XPC services; the app itself has no network access.
+        # WebKit (the Markdown preview) needs this even for local HTML; the preview's content
+        # policy blocks every load. Sparkle's installer and downloader run as XPC services.
+        com.apple.security.network.client: true
         com.apple.security.temporary-exception.mach-lookup.global-name:
           - $(PRODUCT_BUNDLE_IDENTIFIER)-spks
           - $(PRODUCT_BUNDLE_IDENTIFIER)-spki

@@ -339,6 +339,37 @@ public final class EditorController: NSObject {
 
     public func shiftLines(right: Bool) { textView.shiftLines(right: right) }
 
+    // MARK: Text tools
+
+    /// Runs a text tool on the selection, or on the whole tab when nothing is selected, as one undo
+    /// step. When JSON is invalid, nothing changes and the cursor moves to the problem.
+    public func apply(_ transform: TextTransform, indent: String) throws(TextTransform.Failure) {
+        let text = textView.string as NSString
+        let selection = textView.selectedRange()
+        var range = selection.length > 0 ? selection : NSRange(location: 0, length: text.length)
+        if transform.worksOnWholeLines, selection.length > 0 {
+            range = text.lineRange(for: selection)
+        }
+        let original = text.substring(with: range)
+        let result: String
+        do {
+            result = try transform.apply(to: original, indent: indent)
+        } catch {
+            if let offset = error.offset {
+                let caret = NSRange(location: range.location + min(offset, range.length), length: 0)
+                textView.setSelectedRange(caret)
+                reveal(caret)
+            }
+            throw error
+        }
+        guard result != original else { return }
+        let length = (result as NSString).length
+        let newSelection = selection.length > 0
+            ? NSRange(location: range.location, length: length)
+            : NSRange(location: min(selection.location, length), length: 0)
+        textView.replace(range, with: result, select: newSelection)
+    }
+
     // MARK: Cursor
 
     private func updateCursor() {

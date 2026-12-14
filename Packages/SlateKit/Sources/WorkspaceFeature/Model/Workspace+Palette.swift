@@ -1,4 +1,5 @@
 import AppKit
+import EditorKit
 import PaletteFeature
 import SlateCore
 import SlateResources
@@ -37,7 +38,8 @@ extension Workspace {
         case .tabs, .line:
             return FuzzyMatch.filter(tabItems, query: trimmed)
         case .commands:
-            return FuzzyMatch.filter(commandItems(), query: trimmed) + FuzzyMatch.filter(tabItems, query: trimmed)
+            return FuzzyMatch.filter(commandItems(), query: trimmed) + FuzzyMatch.filter(textToolItems(), query: trimmed)
+                + FuzzyMatch.filter(tabItems, query: trimmed)
         }
     }
 
@@ -73,6 +75,11 @@ extension Workspace {
             add(Strings.Command.indent, Shortcuts.indent) { editor.shiftLines(right: true) }
             add(Strings.Command.outdent, Shortcuts.outdent) { editor.shiftLines(right: false) }
         }
+        if let document, document.previewKind != nil {
+            add(document.isPreviewing ? Strings.Command.showRawText : Strings.Command.showPreview, Shortcuts.togglePreview) { [weak self] in
+                self?.togglePreview(document)
+            }
+        }
         add(settings.wrapLines ? Strings.Command.turnWordWrapOff : Strings.Command.turnWordWrapOn, Shortcuts.wordWrap) { [weak self] in self?.settings.wrapLines.toggle() }
         add(settings.showLineNumbers ? Strings.Command.hideLineNumbers : Strings.Command.showLineNumbers) { [weak self] in self?.settings.showLineNumbers.toggle() }
         add(settings.tabsOnTop ? Strings.Command.showTabsInSidebar : Strings.Command.showTabsOnTop, Shortcuts.toggleTabsPosition) { [weak self] in self?.settings.tabsOnTop.toggle() }
@@ -93,5 +100,31 @@ extension Workspace {
         }
         return items
     }
-}
 
+    private func textToolItems() -> [PaletteItem] {
+        guard let document = selected, let editor = selectedEditor, !document.showsPreview else { return [] }
+        // JSON tools only where they make sense; the rest work on any text.
+        let isJSON = document.language == .json || document.language == nil
+        return TextTransform.allCases
+            .filter { isJSON || ($0 != .formatJSON && $0 != .minifyJSON) }
+            .map { transform in
+                PaletteItem(id: "tool-\(transform.rawValue)", title: transform.title, section: Strings.TextTools.section) { [weak self] in
+                    self?.apply(transform, to: document, in: editor)
+                }
+            }
+    }
+
+    /// Runs a text tool by its name (`formatJSON`, `sortLines` …) on the selected tab.
+    public func runTextTool(named name: String) {
+        guard let transform = TextTransform(rawValue: name), let document = selected, let editor = selectedEditor else { return }
+        apply(transform, to: document, in: editor)
+    }
+
+    private func apply(_ transform: TextTransform, to document: Document, in editor: EditorController) {
+        do throws(TextTransform.Failure) {
+            try editor.apply(transform, indent: document.indentation.unit)
+        } catch {
+            presentMessage(error.message)
+        }
+    }
+}

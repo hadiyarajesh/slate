@@ -251,6 +251,7 @@ public final class Workspace {
             document.editor?.setLanguage(document.language)
         }
         markBufferDirty(document)
+        if document.showsPreview { document.previewRevision += 1 }
         if document.id == selectedID, find.isVisible {
             find.textDidChange()
         }
@@ -287,6 +288,31 @@ public final class Workspace {
         markEdited(document)
     }
 
+    /// Switches a JSON or Markdown tab between its text and the rendered preview.
+    public func togglePreview(_ document: Document) {
+        guard document.previewKind != nil else { return }
+        document.isPreviewing.toggle()
+        if document.isPreviewing {
+            document.previewRevision += 1
+            if document.id == selectedID { find.hide() }
+        } else if let editor = document.editor {
+            DispatchQueue.main.async { editor.textView.window?.makeFirstResponder(editor.textView) }
+        }
+        scheduleSnapshot()
+    }
+
+    /// Leaves the preview with the cursor at `offset`, e.g. where JSON stops being valid.
+    public func showInText(_ document: Document, at offset: Int) {
+        if document.isPreviewing { togglePreview(document) }
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            let editor = self.editor(for: document)
+            let caret = NSRange(location: min(offset, (editor.textView.string as NSString).length), length: 0)
+            editor.textView.setSelectedRange(caret)
+            editor.reveal(caret)
+        }
+    }
+
     public func setLanguageChoice(_ choice: LanguageChoice, for document: Document) {
         document.languageChoice = choice
         document.editor?.setLanguage(document.language)
@@ -308,7 +334,8 @@ public final class Workspace {
     // MARK: Find and palette
 
     public func showFind(replace: Bool) {
-        guard selected != nil else { return }
+        guard let document = selected else { return }
+        if document.showsPreview { togglePreview(document) }
         find.show(replace: replace)
     }
 

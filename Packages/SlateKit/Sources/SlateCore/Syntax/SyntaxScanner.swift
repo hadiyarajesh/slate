@@ -1,4 +1,5 @@
 import Foundation
+import SlateResources
 
 public enum TokenKind: UInt8, Sendable, CaseIterable {
     case keyword, type, string, number, comment, key, tag, attribute
@@ -716,4 +717,22 @@ private struct LineScan {
         "INFO": .logInfo, "NOTICE": .logInfo,
         "DEBUG": .logDebug, "TRACE": .logDebug, "VERBOSE": .logDebug, "FINE": .logDebug,
     ]
+}
+
+extension TokenKind {
+    /// The color a token is drawn in.
+    public var style: Theme.Syntax {
+        switch self {
+        case .keyword: .keyword
+        case .type, .emphasis: .type
+        case .string, .code: .string
+        case .number: .number
+        case .comment, .logDebug, .timestamp: .comment
+        case .key, .logInfo, .link, .variable: .key
+        case .tag, .heading: .tag
+        case .attribute, .annotation: .attribute
+        case .logError: .error
+        case .logWarning: .warning
+        }
+    }
 }

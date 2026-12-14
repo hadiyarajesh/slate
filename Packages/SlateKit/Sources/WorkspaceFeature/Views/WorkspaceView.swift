@@ -2,6 +2,7 @@ import AppKit
 import SessionStore
 import FindFeature
 import PaletteFeature
+import PreviewFeature
 import SwiftUI
 import SlateResources
 
@@ -43,6 +44,19 @@ public struct WorkspaceView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
+        if let document = workspace.selected, document.previewKind != nil {
+            ToolbarItem(placement: .primaryAction) {
+                Picker(Strings.Preview.mode, selection: Binding(
+                    get: { document.isPreviewing },
+                    set: { if $0 != document.isPreviewing { workspace.togglePreview(document) } }
+                )) {
+                    Text(Strings.Preview.raw).tag(false)
+                    Text(Strings.Preview.preview).tag(true)
+                }
+                .pickerStyle(.segmented)
+                .help(Strings.Command.withShortcut(Strings.Command.showPreview, Shortcuts.togglePreview.display))
+            }
+        }
         ToolbarItemGroup(placement: .primaryAction) {
             Button { workspace.showFind(replace: false) } label: { Label(Strings.Find.title, systemImage: "magnifyingglass") }
                 .help(Strings.Command.withShortcut(Strings.Find.title, Shortcuts.find.display))
@@ -95,7 +109,12 @@ struct EditorArea: View {
                 TabStrip(workspace: workspace)
             }
             ZStack(alignment: .topTrailing) {
-                if let document = workspace.selected {
+                if let document = workspace.selected, let kind = document.previewKind, document.isPreviewing {
+                    PreviewView(kind: kind, revision: document.previewRevision,
+                                text: { [workspace] in workspace.editor(for: document).text },
+                                showProblem: { [workspace] offset in workspace.showInText(document, at: offset) })
+                        .id(document.id)
+                } else if let document = workspace.selected {
                     EditorHost(workspace: workspace, document: document)
                         .overlay {
                             if document.isLoading {

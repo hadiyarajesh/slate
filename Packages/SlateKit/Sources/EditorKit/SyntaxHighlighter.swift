@@ -126,7 +126,7 @@ final class SyntaxHighlighter {
             guard fullEnd > start else { continue }
             storage.addAttribute(.foregroundColor, value: base, range: NSRange(location: start, length: fullEnd - start))
             for token in tokens {
-                storage.addAttribute(.foregroundColor, value: Self.color(for: token.kind),
+                storage.addAttribute(.foregroundColor, value: token.kind.style.color,
                                      range: NSRange(location: start + token.location, length: token.length))
             }
         }
@@ -203,21 +203,6 @@ final class SyntaxHighlighter {
         return buffer.withUnsafeMutableBufferPointer { pointer in
             string.getCharacters(pointer.baseAddress!, range: range)
             return scanner.scan(UnsafeBufferPointer(rebasing: pointer[0..<range.length]), state: state, into: &tokens)
-        }
-    }
-
-    static func color(for kind: TokenKind) -> NSColor {
-        switch kind {
-        case .keyword: Theme.Syntax.keyword
-        case .type, .emphasis: Theme.Syntax.type
-        case .string, .code: Theme.Syntax.string
-        case .number: Theme.Syntax.number
-        case .comment, .logDebug, .timestamp: Theme.Syntax.comment
-        case .key, .logInfo, .link, .variable: Theme.Syntax.key
-        case .tag, .heading: Theme.Syntax.tag
-        case .attribute, .annotation: Theme.Syntax.attribute
-        case .logError: Theme.Syntax.error
-        case .logWarning: Theme.Syntax.warning
         }
     }
 }

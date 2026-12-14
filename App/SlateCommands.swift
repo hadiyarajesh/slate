@@ -102,6 +102,11 @@ struct SlateCommands: Commands {
             Button(Strings.Command.goToTab) { workspace.showPalette(.tabs) }
                 .keyboardShortcut(Shortcuts.goToTab)
             Divider()
+            Button(workspace.selected?.isPreviewing == true ? Strings.Command.showRawText : Strings.Command.showPreview) {
+                if let document = workspace.selected { workspace.togglePreview(document) }
+            }
+            .keyboardShortcut(Shortcuts.togglePreview)
+            .disabled(workspace.selected?.previewKind == nil)
             Toggle(Strings.Command.tabsOnTop, isOn: binding(\.tabsOnTop))
             Toggle(Strings.Command.wordWrap, isOn: binding(\.wrapLines))
                 .keyboardShortcut(Shortcuts.wordWrap)

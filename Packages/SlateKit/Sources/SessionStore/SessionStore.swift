@@ -32,12 +32,13 @@ public struct TabRecord: Codable, Sendable, Equatable, Identifiable {
     /// The language picked in the status bar: nil means detect it, "plain" means no coloring.
     public var language: String?
     public var isPinned: Bool?
+    public var isPreviewing: Bool?
 
     public init(
         id: UUID, bookmark: Data?, filePath: String?, hasBuffer: Bool, isDirty: Bool,
         encoding: TextEncoding, lineEnding: LineEnding, indentation: Indentation,
         selectionLocation: Int, selectionLength: Int, fileModificationDate: Date?,
-        language: String? = nil, isPinned: Bool? = nil
+        language: String? = nil, isPinned: Bool? = nil, isPreviewing: Bool? = nil
     ) {
         self.id = id
         self.bookmark = bookmark
@@ -52,6 +53,7 @@ public struct TabRecord: Codable, Sendable, Equatable, Identifiable {
         self.fileModificationDate = fileModificationDate
         self.language = language
         self.isPinned = isPinned
+        self.isPreviewing = isPreviewing
     }
 }
 

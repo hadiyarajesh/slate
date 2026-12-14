@@ -4,6 +4,8 @@ import Foundation
 /// English text as the default. Menu and palette items for the same action share one constant.
 public enum Strings {
     public enum Command {
+        public static var showPreview: String { String(localized: "command.showPreview", defaultValue: "Show Preview", bundle: .module, comment: "Menu and palette: render JSON or Markdown") }
+        public static var showRawText: String { String(localized: "command.showRawText", defaultValue: "Show Raw Text", bundle: .module, comment: "Menu and palette: back to the text from the preview") }
         public static var newTab: String { String(localized: "command.newTab", defaultValue: "New Tab", bundle: .module, comment: "File menu, palette and toolbar: open an empty tab") }
         public static var open: String { String(localized: "command.open", defaultValue: "Open…", bundle: .module, comment: "Open a file") }
         public static var openRecent: String { String(localized: "command.openRecent", defaultValue: "Open Recent", bundle: .module, comment: "Submenu of recently opened files") }
@@ -156,6 +158,70 @@ public enum Strings {
     public enum Language {
         public static var shell: String { String(localized: "language.shell", defaultValue: "Shell", bundle: .module, comment: "Language name: shell scripts") }
         public static var log: String { String(localized: "language.log", defaultValue: "Log", bundle: .module, comment: "Language name: log files") }
+    }
+
+    public enum JSONProblem {
+        public static var endedExpectingValue: String { String(localized: "json.endedExpectingValue", defaultValue: "Expected a value, but the text ended", bundle: .module, comment: "Why JSON is invalid") }
+        public static var endedInArray: String { String(localized: "json.endedInArray", defaultValue: "Expected “,” or “]”, but the text ended", bundle: .module, comment: "Why JSON is invalid") }
+        public static var endedInObject: String { String(localized: "json.endedInObject", defaultValue: "Expected “,” or “}”, but the text ended", bundle: .module, comment: "Why JSON is invalid") }
+        public static var expectedArraySeparator: String { String(localized: "json.expectedArraySeparator", defaultValue: "Expected “,” or “]”", bundle: .module, comment: "Why JSON is invalid") }
+        public static var expectedColon: String { String(localized: "json.expectedColon", defaultValue: "Expected “:” after the key", bundle: .module, comment: "Why JSON is invalid") }
+        public static var expectedDigit: String { String(localized: "json.expectedDigit", defaultValue: "Expected a digit", bundle: .module, comment: "Why JSON is invalid") }
+        public static var expectedExponent: String { String(localized: "json.expectedExponent", defaultValue: "Expected a digit in the exponent", bundle: .module, comment: "Why JSON is invalid") }
+        public static var expectedFraction: String { String(localized: "json.expectedFraction", defaultValue: "Expected a digit after the decimal point", bundle: .module, comment: "Why JSON is invalid") }
+        public static var expectedKey: String { String(localized: "json.expectedKey", defaultValue: "Expected a key in quotes", bundle: .module, comment: "Why JSON is invalid") }
+        public static var expectedObjectSeparator: String { String(localized: "json.expectedObjectSeparator", defaultValue: "Expected “,” or “}”", bundle: .module, comment: "Why JSON is invalid") }
+        public static var expectedValue: String { String(localized: "json.expectedValue", defaultValue: "Expected a value", bundle: .module, comment: "Why JSON is invalid") }
+        public static var nestedTooDeeply: String { String(localized: "json.nestedTooDeeply", defaultValue: "Nested too deeply", bundle: .module, comment: "Why JSON is invalid") }
+        public static var stringSpansLines: String { String(localized: "json.stringSpansLines", defaultValue: "A string can't span lines; close the quote", bundle: .module, comment: "Why JSON is invalid") }
+        public static var trailingCommaArray: String { String(localized: "json.trailingCommaArray", defaultValue: "Remove the comma before “]”", bundle: .module, comment: "Why JSON is invalid") }
+        public static var trailingCommaObject: String { String(localized: "json.trailingCommaObject", defaultValue: "Remove the comma before “}”", bundle: .module, comment: "Why JSON is invalid") }
+        public static var unclosedString: String { String(localized: "json.unclosedString", defaultValue: "This string has no closing quote", bundle: .module, comment: "Why JSON is invalid") }
+        public static var unexpectedText: String { String(localized: "json.unexpectedText", defaultValue: "Unexpected text after the JSON value", bundle: .module, comment: "Why JSON is invalid") }
+    }
+
+    public enum TextTools {
+        public static var section: String { String(localized: "textTools.section", defaultValue: "Text Tools", bundle: .module, comment: "Command palette section") }
+        public static var formatJSON: String { String(localized: "textTools.formatJSON", defaultValue: "Format JSON", bundle: .module, comment: "Text tool") }
+        public static var minifyJSON: String { String(localized: "textTools.minifyJSON", defaultValue: "Minify JSON", bundle: .module, comment: "Text tool") }
+        public static var sortLines: String { String(localized: "textTools.sortLines", defaultValue: "Sort Lines", bundle: .module, comment: "Text tool") }
+        public static var removeDuplicateLines: String { String(localized: "textTools.removeDuplicateLines", defaultValue: "Remove Duplicate Lines", bundle: .module, comment: "Text tool") }
+        public static var reverseLines: String { String(localized: "textTools.reverseLines", defaultValue: "Reverse Lines", bundle: .module, comment: "Text tool") }
+        public static var trimTrailingWhitespace: String { String(localized: "textTools.trimTrailingWhitespace", defaultValue: "Trim Trailing Whitespace", bundle: .module, comment: "Text tool") }
+        public static var uppercase: String { String(localized: "textTools.uppercase", defaultValue: "Make Uppercase", bundle: .module, comment: "Text tool") }
+        public static var lowercase: String { String(localized: "textTools.lowercase", defaultValue: "Make Lowercase", bundle: .module, comment: "Text tool") }
+        public static var titleCase: String { String(localized: "textTools.titleCase", defaultValue: "Make Title Case", bundle: .module, comment: "Text tool") }
+        public static var encodeBase64: String { String(localized: "textTools.encodeBase64", defaultValue: "Encode Base64", bundle: .module, comment: "Text tool") }
+        public static var decodeBase64: String { String(localized: "textTools.decodeBase64", defaultValue: "Decode Base64", bundle: .module, comment: "Text tool") }
+        public static var encodeURL: String { String(localized: "textTools.encodeURL", defaultValue: "URL Encode", bundle: .module, comment: "Text tool") }
+        public static var decodeURL: String { String(localized: "textTools.decodeURL", defaultValue: "URL Decode", bundle: .module, comment: "Text tool") }
+        public static var notBase64: String { String(localized: "textTools.notBase64", defaultValue: "This isn't valid Base64.", bundle: .module, comment: "Shown when Base64 decoding fails") }
+        public static var base64NotText: String { String(localized: "textTools.base64NotText", defaultValue: "This Base64 decodes to binary data, not text.", bundle: .module, comment: "Shown when Base64 decodes to non-UTF-8 data") }
+        public static var notURLEncoded: String { String(localized: "textTools.notURLEncoded", defaultValue: "This isn't valid URL-encoded text.", bundle: .module, comment: "Shown when URL decoding fails") }
+        public static func invalidJSON(_ line: Int, _ column: Int, _ problem: String) -> String {
+            String(localized: "textTools.invalidJSON", defaultValue: "Invalid JSON on line \(line), column \(column): \(problem)", bundle: .module, comment: "Shown when formatting JSON fails")
+        }
+    }
+
+    public enum Preview {
+        public static var mode: String { String(localized: "preview.mode", defaultValue: "View", bundle: .module, comment: "Accessibility label for the Raw / Preview switch") }
+        public static var raw: String { String(localized: "preview.raw", defaultValue: "Raw", bundle: .module, comment: "Switch segment: show the text") }
+        public static var preview: String { String(localized: "preview.preview", defaultValue: "Preview", bundle: .module, comment: "Switch segment: show the rendered preview") }
+        public static var invalidJSONTitle: String { String(localized: "preview.invalidJSONTitle", defaultValue: "This JSON isn't valid", bundle: .module, comment: "Preview title when JSON can't be parsed") }
+        public static var showProblem: String { String(localized: "preview.showProblem", defaultValue: "Show in Text", bundle: .module, comment: "Button: go to the JSON problem in the text") }
+        public static func problemLocation(_ line: Int, _ column: Int, _ problem: String) -> String {
+            String(localized: "preview.problemLocation", defaultValue: "Line \(line), column \(column): \(problem)", bundle: .module, comment: "Where JSON stops being valid")
+        }
+        public static func itemCount(_ count: Int) -> String {
+            count == 1
+                ? String(localized: "preview.itemCountOne", defaultValue: "1 item", bundle: .module, comment: "Collapsed JSON array with one item")
+                : String(localized: "preview.itemCount", defaultValue: "\(count) items", bundle: .module, comment: "Collapsed JSON array summary")
+        }
+        public static func keyCount(_ count: Int) -> String {
+            count == 1
+                ? String(localized: "preview.keyCountOne", defaultValue: "1 key", bundle: .module, comment: "Collapsed JSON object with one key")
+                : String(localized: "preview.keyCount", defaultValue: "\(count) keys", bundle: .module, comment: "Collapsed JSON object summary")
+        }
     }
 
     public enum Settings {
