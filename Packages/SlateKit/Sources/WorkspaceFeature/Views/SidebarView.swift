@@ -44,24 +44,6 @@ struct SidebarView: View {
                 }
         }
         .scrollIndicators(.automatic)
-        .safeAreaInset(edge: .bottom) {
-            Button { workspace.newTab() } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "plus")
-                    Text(Strings.Command.newTab)
-                    Spacer()
-                    Text(Shortcuts.newTab.display).foregroundStyle(.tertiary)
-                }
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 12)
-                .frame(height: 32)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .padding(.horizontal, 8)
-            .padding(.bottom, 8)
-        }
     }
 }
 
