@@ -10,7 +10,8 @@ before changing code. It covers the modules, conventions, and known pitfalls.
 xcodegen generate                                   # after adding or removing files; don't edit the .xcodeproj by hand
 swift test --package-path Packages/SlateKit         # unit tests (SlateCore, SessionStore)
 xcodebuild -project Slate.xcodeproj -scheme Slate -configuration Debug -derivedDataPath build build
-scripts/release.sh <version>                        # signed and notarized DMG in build/release/
+scripts/release.sh <version> [notes.txt]            # signed and notarized DMG in build/release/
+scripts/preview-update.sh [notes.txt]               # the update window with those notes, from a local feed
 ```
 
 ## Rules

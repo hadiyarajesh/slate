@@ -27,7 +27,10 @@ final class Updater {
     init() {
         #if DEBUG
         // SLATE_UPDATE_CHECK=1 checks the real feed once, to test the sandboxed update helpers.
-        let start = ProcessInfo.processInfo.environment["SLATE_UPDATE_CHECK"] != nil
+        // SLATE_UPDATE_FEED=<url> checks that feed instead and shows the result, like Check for
+        // Updates… (scripts/preview-update.sh).
+        let environment = ProcessInfo.processInfo.environment
+        let start = environment["SLATE_UPDATE_CHECK"] != nil || environment["SLATE_UPDATE_FEED"] != nil
         #else
         let start = true
         let debugLog: SPUUpdaterDelegate? = nil
@@ -36,6 +39,11 @@ final class Updater {
         if start, ProcessInfo.processInfo.environment["SLATE_UPDATE_CHECK"] != nil {
             controller.updater.checkForUpdatesInBackground()
         }
+        #if DEBUG
+        if environment["SLATE_UPDATE_FEED"] != nil {
+            DispatchQueue.main.async { [controller] in controller.checkForUpdates(nil) }
+        }
+        #endif
         automaticallyChecks = controller.updater.automaticallyChecksForUpdates
         controller.updater.publisher(for: \.canCheckForUpdates)
             .receive(on: DispatchQueue.main)
@@ -51,6 +59,10 @@ final class Updater {
 #if DEBUG
 /// Prints the outcome of each update check, for testing the update helpers from a debug build.
 final class UpdateDebugLog: NSObject, SPUUpdaterDelegate {
+    func feedURLString(for updater: SPUUpdater) -> String? {
+        ProcessInfo.processInfo.environment["SLATE_UPDATE_FEED"]
+    }
+
     func updater(_ updater: SPUUpdater, didFinishLoading appcast: SUAppcast) {
         NSLog("UPDATE appcast loaded with %d items", appcast.items.count)
     }

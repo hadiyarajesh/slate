@@ -99,8 +99,9 @@ keeps the line index and fans edits, settings, and language changes out to its m
 units open with word wrap off.
 
 **Updates.** Sparkle checks the appcast attached to the latest GitHub release. Debug builds don't
-check unless `SLATE_UPDATE_CHECK` is set. The sandboxed app uses Sparkle's installer and downloader
-XPC services.
+check unless `SLATE_UPDATE_CHECK` or `SLATE_UPDATE_FEED` is set. The sandboxed app uses Sparkle's
+installer and downloader XPC services. `scripts/preview-update.sh` shows the update window with a
+made-up newer version from a local feed, to check the release notes before publishing.
 
 **Disk changes.** When the app becomes active, `checkForExternalChanges` reloads clean tabs whose
 files have changed on disk. It shows a banner on affected tabs with unsaved edits.
@@ -193,6 +194,9 @@ See `App/DebugHooks.swift`.
   window; `SLATE_DEMO_SPLIT_TAB=<index>` puts another tab on the left, and
   `SLATE_DEMO_SPLIT_STEP` then runs close, focus, preview or find.
 - `SLATE_UPDATE_CHECK=1` lets a debug build check for updates and logs what Sparkle does.
+- `SLATE_UPDATE_FEED=<url>` checks that appcast on launch and shows the result, as Check for
+  Updates… does. Sparkle writes its state (skipped version, last check) to the shared preferences;
+  `scripts/preview-update.sh` removes it afterwards.
 - `SLATE_DEMO_SCENE=start` shows the start page with recent files. `promo` plays the scripted tour
   used for the promo video and logs `PROMO <step> <time>` to stderr so the recording can be cut
   against it; `restore` only relaunches into the saved demo tabs. Both bring the demo window to the

@@ -96,7 +96,7 @@ FEED=$OUT/feed
 mkdir -p "$FEED"
 cp "$DMG" "$FEED/"
 if [ -n "$NOTES" ]; then
-  { echo "<ul>"; sed -e 's/&/\&amp;/g; s/</\&lt;/g; s/^/<li>/; s/$/<\/li>/' "$NOTES"; echo "</ul>"; } > "$FEED/Slate-$VERSION.html"
+  scripts/notes-html.sh "$NOTES" > "$FEED/Slate-$VERSION.html"
 fi
 "$SPARKLE_BIN/generate_appcast" --account slate --embed-release-notes \
   --download-url-prefix "$REPO_URL/releases/download/v$VERSION/" --link "$REPO_URL" \
