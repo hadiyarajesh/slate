@@ -1,9 +1,5 @@
-<img src="assets/icon.png" width="76" align="left" alt="Slate app icon">
-
-### Slate
-A modern, lightweight, and powerful text editor for macOS.
-
-<br clear="left">
+<h3><img src="assets/icon.png" width="64" align="left" alt="Slate app icon">Slate</h3>
+A modern, lightweight, and powerful text editor for macOS.<br clear="left">
 
 ---
 
