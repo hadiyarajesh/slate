@@ -66,6 +66,8 @@ struct JSONTreeView: NSViewRepresentable {
         scrollView.hasVerticalScroller = true
         scrollView.autohidesScrollers = true
         scrollView.drawsBackground = false
+        // Otherwise AppKit replaces these insets with its own, and the first row touches the title.
+        scrollView.automaticallyAdjustsContentInsets = false
         scrollView.contentInsets = NSEdgeInsets(top: 10, left: 8, bottom: 10, right: 8)
         context.coordinator.show(root, in: outline)
         return scrollView
