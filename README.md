@@ -7,11 +7,9 @@ unsaved tabs when you quit the app or restart your Mac.
 
 | Light | Dark |
 | --- | --- |
-| ![Slate in light mode](docs/images/light.png) | ![Slate in dark mode](docs/images/dark.png) |
+| ![Slate in light mode](assets/light.png) | ![Slate in dark mode](assets/dark.png) |
 
-| Syntax coloring | Find |
-| --- | --- |
-| ![Kotlin with syntax coloring](docs/images/syntax.png) | ![Searching a log file](docs/images/find.png) |
+https://github.com/user-attachments/assets/66ca1ca7-c7cf-4c98-bf20-9bc637c3e978
 
 ## Features
 
