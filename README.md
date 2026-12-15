@@ -5,11 +5,11 @@ A fast, native text editor for macOS.
 Use Slate for quick notes, commands, links, and the occasional file. Slate automatically keeps
 unsaved tabs when you quit the app or restart your Mac.
 
-| Light | Dark |
-| --- | --- |
-| ![Slate in light mode](assets/light.png) | ![Slate in dark mode](assets/dark.png) |
-
 https://github.com/user-attachments/assets/66ca1ca7-c7cf-4c98-bf20-9bc637c3e978
+
+![Slate in light mode](assets/light.png)
+
+![Slate in dark mode](assets/dark.png)
 
 ## Features
 
