@@ -1,9 +1,14 @@
-# Slate
+<p align="center">
+  <img src="assets/icon.png" width="128" alt="Slate app icon">
+</p>
 
-A fast, native text editor for macOS.
+<h1 align="center">Slate</h1>
 
-Use Slate for quick notes, commands, links, and the occasional file. Slate automatically keeps
-unsaved tabs when you quit the app or restart your Mac.
+<p align="center">A modern, lightweight, and powerful text editor for macOS.</p>
+
+Slate combines a clean, native macOS experience with powerful editing capabilities. Built for speed,
+simplicity, and productivity, it offers syntax highlighting, large file support, integrated
+previews, advanced text manipulation, and persistent editing sessions.
 
 https://github.com/user-attachments/assets/66ca1ca7-c7cf-4c98-bf20-9bc637c3e978
 
@@ -13,41 +18,46 @@ https://github.com/user-attachments/assets/66ca1ca7-c7cf-4c98-bf20-9bc637c3e978
 
 ## Features
 
-- **Pick up where you left off.** When you reopen Slate, your tabs, text, and cursor positions are
-  restored.
-- **Keep tabs in the sidebar or along the top.** Drag tabs to reorder them. Press ⌘1–9 to jump to a
-  tab or ⌃⇥ to go to the next one. Press ⇧⌘T to reopen a closed tab.
-- **Handles large files.** Logs and data files of 100 MB open in a moment and scroll smoothly.
-- **Syntax coloring** for Swift, Kotlin and Java, JavaScript and TypeScript, Python, SQL, shell,
-  JSON, YAML, HTML and XML, Markdown, and logs. Matching brackets are outlined.
-- **Preview JSON and Markdown.** Switch between the raw text and a rendered preview with ⌥⌘P.
-  JSON opens as a tree you can expand and copy from. Invalid JSON shows the line where it breaks.
-- **Text tools.** Format or minify JSON, sort lines, remove duplicates, change case, and encode or
-  decode Base64 and URLs from the palette.
-- **Split the window** with ⌘\ to see two tabs side by side, or two parts of one file.
-- **Pin tabs** to keep them at the top of the list.
-- **Drag files in** from Finder to open them in tabs, or pick one from Recent Files on the start
-  page.
-- **Find and replace as you type.** Use regular expressions, match case, or match whole words.
-  Press ⇧⌘F to search all open tabs.
-- **Run commands from the palette.** Press ⇧⌘P to run any command. Press ⌘P to switch tabs or jump
-  to a line.
-- **File settings are detected automatically.** Slate detects encoding, line endings, and
-  indentation. You can change them from the status bar.
-- **Built for macOS 26.** Slate uses Liquid Glass, supports light and dark appearances, and offers
-  keyboard shortcuts for every action.
+- **Persistent Sessions** — Automatically restore open tabs, unsaved changes, and cursor positions
+  across app launches and system restarts.
+- **Flexible Tab Management** — Choose between horizontal and vertical tabs, reorder with drag and
+  drop, pin important tabs, and reopen closed tabs.
+- **High-Performance Editing** — Open and edit large files of 100 MB and more with smooth scrolling
+  and responsive performance.
+- **Syntax Highlighting** — Built-in support for Swift, Kotlin, Java, JavaScript, TypeScript, Python,
+  SQL, Shell, JSON, YAML, HTML, XML, Markdown, and more.
+- **Integrated Previews** — Render Markdown and explore JSON through an interactive, expandable tree
+  view.
+- **Advanced Text Tools** — Format and minify JSON, sort lines, remove duplicates, transform text
+  case, and encode or decode Base64 and URLs.
+- **Split Editor** — Work with multiple documents side by side or view different sections of the
+  same document.
+- **Advanced Search & Replace** — Search across open documents with regular expressions, case
+  sensitivity, and whole-word matching.
+- **Command Palette & Quick Navigation** — Access editor commands, switch between documents, and
+  navigate to specific lines without leaving your keyboard.
+- **Intelligent File Handling** — Automatically detect character encoding, line endings, and
+  indentation.
+- **Customizable Themes** — Personalize your editing experience with a collection of light and dark
+  themes.
+- **Keyboard-First Experience** — Comprehensive keyboard shortcuts for efficient editing and
+  navigation.
+- **Native macOS Design** — Built with a modern Liquid Glass interface that integrates naturally
+  with macOS.
 
-## Install
+## Download
 
-Download the latest DMG from [Releases](../../releases/latest). Open it and drag Slate to your
-Applications folder. Slate is signed and notarized by Apple, and it updates itself.
+Download the latest DMG from [Releases](../../releases/latest), open it, and drag Slate into your
+Applications folder.
 
-Requires macOS 26 or later.
+**System requirements:** macOS 26 or later.
 
-## Build from source
+## Build from Source
 
-Open `Slate.xcodeproj` in Xcode 27 or later and press Run. If Xcode reports a signing error, choose
-your own team, or Sign to Run Locally, under Signing & Capabilities.
+Open `Slate.xcodeproj` in Xcode 26 or later and run the project.
+
+If you encounter a signing error, select your development team or choose Sign to Run Locally under
+Signing & Capabilities.
 
 To run the tests:
 
@@ -55,14 +65,12 @@ To run the tests:
 swift test --package-path Packages/SlateKit
 ```
 
-The Xcode project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen).
-You only need XcodeGen when you add or remove files. Run `xcodegen generate` after either change.
-
 ## Documentation
 
-- [Architecture](docs/architecture.md) covers code organization, conventions, and release steps.
-- [CLAUDE.md](CLAUDE.md) provides guidance for AI coding agents working on Slate.
+- [Architecture](docs/architecture.md) — Project structure, architectural conventions, and release
+  process.
+- [CLAUDE.md](CLAUDE.md) — Development guidelines for AI coding agents working on Slate.
 
 ## License
 
-Slate is available under the [MIT License](LICENSE).
+Slate is open-source software available under the [MIT License](LICENSE).

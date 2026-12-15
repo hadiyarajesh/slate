@@ -123,6 +123,9 @@ files have changed on disk. It shows a banner on affected tabs with unsaved edit
 - **Comments** explain intent or constraints that are hard to infer from the code. Leave routine
   behavior to the code itself.
 - **Tests** cover the pure modules (`SlateCore`, `SessionStore`). Check the UI by running the app.
+- **Project file.** `Slate.xcodeproj` is generated from `project.yml` with
+  [XcodeGen](https://github.com/yonaskolb/XcodeGen). Run `xcodegen generate` after adding or removing
+  files in `App/`. Files in `Packages/SlateKit` need no project changes.
 - **Commits** use the imperative mood ("Add …", "Fix …"). Work on `main` unless a change needs review.
 
 ## Known pitfalls

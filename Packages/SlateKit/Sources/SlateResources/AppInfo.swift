@@ -8,7 +8,7 @@ public enum AppInfo {
 
     /// The project's home: its README is the user guide, releases carry the notes, issues take reports.
     public static let repository = URL(string: "https://github.com/hadiyarajesh/slate")!
-    public static var helpURL: URL { repository.appending(path: "blob/main/README.md") }
+    public static var helpURL: URL { repository }
     public static var releasesURL: URL { repository.appending(path: "releases") }
     public static var newIssueURL: URL { repository.appending(path: "issues/new") }
 
