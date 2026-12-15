@@ -172,7 +172,13 @@ enum DebugHooks {
                     workspace.showPalette(.findInTabs, query: query)
                 }
             case "settings": openSettings()
-            case "preview": if let document = workspace.selected { workspace.togglePreview(document) }
+            case "preview":
+                if let document = workspace.selected { workspace.togglePreview(document) }
+                // SLATE_DEMO_EXPAND=1 opens every row of a JSON tree.
+                if environment["SLATE_DEMO_EXPAND"] != nil {
+                    try? await Task.sleep(for: .seconds(0.5))
+                    for window in NSApp.windows { expandOutlines(in: window.contentView) }
+                }
             case "split":
                 // SLATE_DEMO_SPLIT_TAB = the tab to show in the left pane; default: the same tab in both.
                 workspace.openSplit()
@@ -539,3 +545,10 @@ private enum DemoContent {
     ]
 }
 #endif
+
+@MainActor
+private func expandOutlines(in view: NSView?) {
+    guard let view else { return }
+    if let outline = view as? NSOutlineView { outline.expandItem(nil, expandChildren: true) }
+    view.subviews.forEach(expandOutlines)
+}
