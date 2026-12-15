@@ -8,12 +8,16 @@ public struct EditorSettings: Equatable, Sendable {
     public var wrapLines: Bool
     public var showLineNumbers: Bool
     public var highlightCurrentLine: Bool
+    /// Only compared, to redraw when it changes; the colors themselves come from `Theme`.
+    public var themes: ThemeChoice
 
-    public init(fontSize: CGFloat = 13, wrapLines: Bool = true, showLineNumbers: Bool = true, highlightCurrentLine: Bool = true) {
+    public init(fontSize: CGFloat = 13, wrapLines: Bool = true, showLineNumbers: Bool = true, highlightCurrentLine: Bool = true,
+                themes: ThemeChoice = ThemeChoice()) {
         self.fontSize = fontSize
         self.wrapLines = wrapLines
         self.showLineNumbers = showLineNumbers
         self.highlightCurrentLine = highlightCurrentLine
+        self.themes = themes
     }
 
     public static let minFontSize: CGFloat = 9

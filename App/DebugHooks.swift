@@ -1,5 +1,6 @@
 #if DEBUG
 import AppKit
+import SlateResources
 import WorkspaceFeature
 
 /// Debug-only environment hooks for checking features and taking screenshots without sending
@@ -20,6 +21,17 @@ enum DebugHooks {
         case "light": settings.appearance = .light
         case "dark": settings.appearance = .dark
         default: settings.appearance = .system
+        }
+        // SLATE_DEMO_THEME_LIGHT / _DARK pick the themes; SLATE_DEMO_THEME_SWITCH=<light>,<dark>
+        // switches to others after 3 s, to check that open tabs redraw.
+        settings.lightTheme = LightTheme(rawValue: environment["SLATE_DEMO_THEME_LIGHT"] ?? "") ?? .slate
+        settings.darkTheme = DarkTheme(rawValue: environment["SLATE_DEMO_THEME_DARK"] ?? "") ?? .slate
+        if let next = environment["SLATE_DEMO_THEME_SWITCH"]?.split(separator: ","), next.count == 2 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                settings.lightTheme = LightTheme(rawValue: String(next[0])) ?? settings.lightTheme
+                settings.darkTheme = DarkTheme(rawValue: String(next[1])) ?? settings.darkTheme
+                NSLog("DEBUGSTEP themes switched")
+            }
         }
         settings.tabsOnTop = environment["SLATE_DEMO_TABS"] == "top"
         settings.fontSize = 14

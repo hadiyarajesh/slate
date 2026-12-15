@@ -44,6 +44,7 @@ struct SidebarView: View {
                 }
         }
         .scrollIndicators(.automatic)
+        .background(Theme.sidebarBackgroundColor(workspace.settings.themes).ignoresSafeArea())
     }
 }
 

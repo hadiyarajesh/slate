@@ -4,10 +4,15 @@ import SwiftUI
 /// UI colors used across the editor and its chrome. AppKit surfaces use the `NSColor` values and
 /// SwiftUI views use the `Color` ones. The `NSColor` values are computed so they follow appearance changes.
 public enum Theme {
+    // MARK: Themes
+
+    /// The light and dark themes in use. Set by the app's settings; the colors below follow it.
+    nonisolated(unsafe) public static var choice = ThemeChoice()
+
     // MARK: Editor (AppKit)
 
-    public static var editorBackground: NSColor { .textBackgroundColor }
-    public static var editorText: NSColor { .textColor }
+    public static let editorBackground = themed(\.editorBackground, otherwise: .textBackgroundColor)
+    public static let editorText = themed(\.text, otherwise: .textColor)
     public static var caret: NSColor { .controlAccentColor }
     public static var currentLineHighlight: NSColor { NSColor.controlAccentColor.withAlphaComponent(0.07) }
     public static var bracketMatchFill: NSColor { NSColor.controlAccentColor.withAlphaComponent(0.12) }
@@ -15,8 +20,20 @@ public enum Theme {
     public static var findMatchFill: NSColor { NSColor.systemYellow.withAlphaComponent(0.2) }
     public static var findCurrentMatchFill: NSColor { NSColor.systemOrange.withAlphaComponent(0.42) }
     public static var findCurrentMatchStroke: NSColor { .systemOrange }
-    public static var lineNumberText: NSColor { .tertiaryLabelColor }
-    public static var lineNumberCurrentText: NSColor { .secondaryLabelColor }
+    public static let lineNumberText = themed(\.lineNumber, otherwise: .tertiaryLabelColor)
+    public static let lineNumberCurrentText = themed(\.lineNumberCurrent, otherwise: .secondaryLabelColor)
+
+    /// A color from the current theme, or `system` where the theme keeps the macOS color.
+    private static func themed(_ role: KeyPath<Palette, UInt32?> & Sendable, otherwise system: NSColor, choice: (@Sendable () -> ThemeChoice)? = nil) -> NSColor {
+        NSColor(name: nil) { appearance in
+            let current = choice?() ?? Theme.choice
+            let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            if let hex = current.palette(dark: isDark)[keyPath: role] { return NSColor(hex: hex) }
+            var resolved = system
+            appearance.performAsCurrentDrawingAppearance { resolved = system.usingColorSpace(.sRGB) ?? system }
+            return resolved
+        }
+    }
 
     // MARK: Syntax colors (AppKit), tuned separately for light and dark
 
@@ -39,22 +56,27 @@ public enum Theme {
             }
         }
 
+        /// The theme's own color for this style, if it has one, else the shared one.
+        func hex(dark: Bool, in choice: ThemeChoice) -> UInt32 {
+            if self == .comment, let comment = choice.palette(dark: dark).comment { return comment }
+            return dark ? hex.dark : hex.light
+        }
+
         /// One shared instance per style, so equal colors compare equal and attribute runs merge.
         public var color: NSColor { Self.colors[self]! }
 
         private static let colors: [Syntax: NSColor] = Dictionary(uniqueKeysWithValues: allCases.map { style in
             let hex = style.hex
             return (style, NSColor(name: nil) { appearance in
-                let value = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? hex.dark : hex.light
-                return NSColor(srgbRed: CGFloat((value >> 16) & 0xFF) / 255, green: CGFloat((value >> 8) & 0xFF) / 255,
-                               blue: CGFloat(value & 0xFF) / 255, alpha: 1)
+                let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+                return NSColor(hex: style.hex(dark: isDark, in: Theme.choice))
             })
         })
 
         /// CSS custom properties (`--syntax-keyword` …) for light and dark appearance.
         public static var cssVariables: String {
             func block(_ dark: Bool) -> String {
-                allCases.map { "--syntax-\($0.rawValue): #\(String(format: "%06X", dark ? $0.hex.dark : $0.hex.light));" }.joined(separator: " ")
+                allCases.map { "--syntax-\($0.rawValue): #\(String(format: "%06X", $0.hex(dark: dark, in: Theme.choice)));" }.joined(separator: " ")
             }
             return ":root { \(block(false)) }\n@media (prefers-color-scheme: dark) { :root { \(block(true)) } }"
         }
@@ -62,7 +84,15 @@ public enum Theme {
 
     // MARK: Window chrome (SwiftUI)
 
-    public static let editorBackgroundColor = Color(nsColor: .textBackgroundColor)
+    /// The editor's background in SwiftUI. Takes the theme choice so views redraw when it changes.
+    public static func editorBackgroundColor(_ choice: ThemeChoice) -> Color {
+        Color(nsColor: themed(\.editorBackground, otherwise: .textBackgroundColor, choice: { choice }))
+    }
+
+    /// The sidebar's fill; clear where the theme keeps the system sidebar.
+    public static func sidebarBackgroundColor(_ choice: ThemeChoice) -> Color {
+        Color(nsColor: themed(\.sidebar, otherwise: .clear, choice: { choice }))
+    }
     public static let tabBarBackground = Color.black.opacity(0.12)
     /// A find-in-tabs match inside a palette row, on a plain and on a selected row.
     public static let paletteMatchFill = Color.yellow.opacity(0.35)
@@ -112,4 +142,81 @@ public enum Theme {
 
     public static let bannerIcon = Color.orange
     public static let bannerTint = Color.orange.opacity(0.12)
+}
+
+// MARK: - Themes
+
+/// Colors a theme sets. Nil keeps the macOS color, which is all Graphite does.
+public struct Palette: Sendable {
+    var editorBackground: UInt32?
+    var sidebar: UInt32?
+    var text: UInt32?
+    var lineNumber: UInt32?
+    var lineNumberCurrent: UInt32?
+    /// Comments, where the shared syntax color is too faint on this background.
+    var comment: UInt32?
+}
+
+public enum LightTheme: String, CaseIterable, Identifiable, Sendable {
+    case graphite, slate, paper
+
+    public var id: Self { self }
+
+    public var name: String {
+        switch self {
+        case .graphite: Strings.Settings.themeGraphite
+        case .slate: Strings.Settings.themeSlate
+        case .paper: Strings.Settings.themePaper
+        }
+    }
+
+    var palette: Palette {
+        switch self {
+        case .graphite: Palette(comment: 0x67737F)
+        case .slate: Palette(editorBackground: 0xF4F6F9, sidebar: 0xE6EAF0, text: 0x1E2832, lineNumber: 0xA1AAB5, lineNumberCurrent: 0x56616E, comment: 0x66727F)
+        case .paper: Palette(editorBackground: 0xFBF8F1, sidebar: 0xF0EBE0, text: 0x2A251F, lineNumber: 0xB9AF9F, lineNumberCurrent: 0x72685B, comment: 0x656C76)
+        }
+    }
+}
+
+public enum DarkTheme: String, CaseIterable, Identifiable, Sendable {
+    case graphite, slate, midnight
+
+    public var id: Self { self }
+
+    public var name: String {
+        switch self {
+        case .graphite: Strings.Settings.themeGraphite
+        case .slate: Strings.Settings.themeSlate
+        case .midnight: Strings.Settings.themeMidnight
+        }
+    }
+
+    var palette: Palette {
+        switch self {
+        case .graphite: Palette()
+        case .slate: Palette(editorBackground: 0x2B323C, sidebar: 0x232931, text: 0xDCE2EA, lineNumber: 0x5E6977, lineNumberCurrent: 0xA7B2BF, comment: 0x93A0AD)
+        case .midnight: Palette(editorBackground: 0x000000, sidebar: 0x101012, text: 0xE8E8E8, lineNumber: 0x48484D, lineNumberCurrent: 0x9E9EA3)
+        }
+    }
+}
+
+/// The theme for each appearance; the one shown follows light or dark mode.
+public struct ThemeChoice: Equatable, Sendable {
+    public var light: LightTheme
+    public var dark: DarkTheme
+
+    public init(light: LightTheme = .slate, dark: DarkTheme = .slate) {
+        self.light = light
+        self.dark = dark
+    }
+
+    func palette(dark isDark: Bool) -> Palette { isDark ? dark.palette : light.palette }
+}
+
+extension NSColor {
+    convenience init(hex: UInt32) {
+        self.init(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
+                  blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+    }
 }

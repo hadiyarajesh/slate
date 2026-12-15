@@ -189,6 +189,9 @@ See `App/DebugHooks.swift`.
   `SLATE_DEMO_TABS=top` for tabs along the top, `SLATE_DEMO_TAB=<index>` to select a tab, and
   `SLATE_DEMO_SCENE` to find, palette, switcher or settings. The README screenshots use this mode
   with `SLATE_DEMO_APPEARANCE` set to light and dark.
+- `SLATE_DEMO_THEME_LIGHT` and `SLATE_DEMO_THEME_DARK` pick the themes (Slate by default).
+  `SLATE_DEMO_THEME_SWITCH=<light>,<dark>` switches to other themes after 3 seconds, to check that
+  open tabs redraw.
 - `SLATE_DEMO_OPEN=<folder>` opens every file in `<sandbox tmp>/<folder>`, in name order.
   `SLATE_DEMO_PIN=<indices>` pins tabs. `SLATE_DEMO_TYPE=<text>` types into the selected tab and
   `SLATE_DEMO_CARET=<line>,<column>` moves the caret. `SLATE_DEMO_TOOL=<name>` runs a text tool,

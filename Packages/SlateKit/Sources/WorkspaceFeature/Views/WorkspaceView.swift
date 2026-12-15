@@ -149,7 +149,7 @@ struct EditorArea: View {
                 StatusBar(workspace: workspace, document: document, editor: editor)
             }
         }
-        .background(Theme.editorBackgroundColor)
+        .background(Theme.editorBackgroundColor(workspace.settings.themes))
     }
 }
 
@@ -245,7 +245,7 @@ struct PaneView: View {
                                 if document.isLoading {
                                     ProgressView().controlSize(.large)
                                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                        .background(Theme.editorBackgroundColor)
+                                        .background(Theme.editorBackgroundColor(workspace.settings.themes))
                                 }
                             }
                     }

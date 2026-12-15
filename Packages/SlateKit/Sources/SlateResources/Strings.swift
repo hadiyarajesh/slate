@@ -256,6 +256,12 @@ public enum Strings {
         public static var appearanceSystem: String { String(localized: "settings.appearanceSystem", defaultValue: "System", bundle: .module, comment: "Appearance choice: follow macOS") }
         public static var appearanceLight: String { String(localized: "settings.appearanceLight", defaultValue: "Light", bundle: .module, comment: "Appearance choice") }
         public static var appearanceDark: String { String(localized: "settings.appearanceDark", defaultValue: "Dark", bundle: .module, comment: "Appearance choice") }
+        public static var lightTheme: String { String(localized: "settings.lightTheme", defaultValue: "Light theme", bundle: .module, comment: "Settings picker: colors used in light mode") }
+        public static var darkTheme: String { String(localized: "settings.darkTheme", defaultValue: "Dark theme", bundle: .module, comment: "Settings picker: colors used in dark mode") }
+        public static var themeGraphite: String { String(localized: "settings.themeGraphite", defaultValue: "Graphite", bundle: .module, comment: "Theme name: neutral grey, the macOS colors") }
+        public static var themeSlate: String { String(localized: "settings.themeSlate", defaultValue: "Slate", bundle: .module, comment: "Theme name: blue-grey") }
+        public static var themePaper: String { String(localized: "settings.themePaper", defaultValue: "Paper", bundle: .module, comment: "Theme name: warm off-white") }
+        public static var themeMidnight: String { String(localized: "settings.themeMidnight", defaultValue: "Midnight", bundle: .module, comment: "Theme name: true black") }
         public static var editorSection: String { String(localized: "settings.editorSection", defaultValue: "Editor", bundle: .module, comment: "Settings section") }
         public static var fontSize: String { String(localized: "settings.fontSize", defaultValue: "Font size", bundle: .module, comment: "Settings picker") }
         public static func points(_ size: Int) -> String {

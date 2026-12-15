@@ -217,6 +217,7 @@ public final class EditorController: NSObject {
             gutter?.needsDisplay = true
         }
         if old.wrapLines != newSettings.wrapLines { applyWrap() }
+        if old.themes != newSettings.themes { redrawColors() }
         scrollView.rulersVisible = newSettings.showLineNumbers
         if wrapsLines { rewrapAfterRetile() }
         textView.needsDisplay = true
@@ -224,6 +225,14 @@ public final class EditorController: NSObject {
     }
 
     public var wrapsLines: Bool { settings.wrapLines && !isLargeFile }
+
+    /// The theme's colors are resolved when drawn, so a new theme only needs everything redrawn.
+    private func redrawColors() {
+        scrollView.needsDisplay = true
+        scrollView.contentView.needsDisplay = true
+        gutter?.needsDisplay = true
+        textView.needsDisplay = true
+    }
 
     private var lastContainerWidth: CGFloat = 0
     private var pendingAnchor: (offset: Int, delta: CGFloat)?

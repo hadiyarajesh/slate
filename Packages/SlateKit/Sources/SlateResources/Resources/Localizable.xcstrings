@@ -1801,6 +1801,18 @@
         }
       }
     },
+    "settings.darkTheme" : {
+      "comment" : "Settings picker: colors used in dark mode",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dark theme"
+          }
+        }
+      }
+    },
     "settings.editorSection" : {
       "comment" : "Settings section",
       "extractionState" : "extracted_with_value",
@@ -1845,6 +1857,18 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Indentation for new tabs"
+          }
+        }
+      }
+    },
+    "settings.lightTheme" : {
+      "comment" : "Settings picker: colors used in light mode",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Light theme"
           }
         }
       }
@@ -1905,6 +1929,54 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "In the sidebar"
+          }
+        }
+      }
+    },
+    "settings.themeGraphite" : {
+      "comment" : "Theme name: neutral grey, the macOS colors",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Graphite"
+          }
+        }
+      }
+    },
+    "settings.themeMidnight" : {
+      "comment" : "Theme name: true black",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Midnight"
+          }
+        }
+      }
+    },
+    "settings.themePaper" : {
+      "comment" : "Theme name: warm off-white",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paper"
+          }
+        }
+      }
+    },
+    "settings.themeSlate" : {
+      "comment" : "Theme name: blue-grey",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Slate"
           }
         }
       }

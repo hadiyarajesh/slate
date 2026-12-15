@@ -33,6 +33,12 @@ public struct SettingsView: View {
                     Text(Strings.Settings.appearanceDark).tag(AppearanceMode.dark)
                 }
                 .pickerStyle(.segmented)
+                Picker(Strings.Settings.lightTheme, selection: $settings.lightTheme) {
+                    ForEach(LightTheme.allCases) { Text($0.name).tag($0) }
+                }
+                Picker(Strings.Settings.darkTheme, selection: $settings.darkTheme) {
+                    ForEach(DarkTheme.allCases) { Text($0.name).tag($0) }
+                }
             }
             Section(Strings.Settings.editorSection) {
                 Picker(Strings.Settings.fontSize, selection: fontSize) {
