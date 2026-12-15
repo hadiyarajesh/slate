@@ -544,7 +544,6 @@ private enum DemoContent {
         """,
     ]
 }
-#endif
 
 @MainActor
 private func expandOutlines(in view: NSView?) {
@@ -552,3 +551,4 @@ private func expandOutlines(in view: NSView?) {
     if let outline = view as? NSOutlineView { outline.expandItem(nil, expandChildren: true) }
     view.subviews.forEach(expandOutlines)
 }
+#endif
