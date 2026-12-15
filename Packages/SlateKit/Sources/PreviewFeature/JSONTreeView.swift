@@ -43,6 +43,7 @@ struct JSONTreeView: NSViewRepresentable {
 
     func makeNSView(context: Context) -> NSScrollView {
         let outline = CopyingOutlineView()
+        outline.textFont = .monospacedSystemFont(ofSize: fontSize, weight: .regular)
         let column = NSTableColumn(identifier: .init("value"))
         column.resizingMask = .autoresizingMask
         outline.addTableColumn(column)
@@ -123,7 +124,7 @@ struct JSONTreeView: NSViewRepresentable {
         func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
             guard let node = item as? JSONNode else { return nil }
             let identifier = NSUserInterfaceItemIdentifier("row")
-            let cell = outlineView.makeView(withIdentifier: identifier, owner: nil) as? NSTableCellView ?? Self.makeCell(identifier)
+            let cell = outlineView.makeView(withIdentifier: identifier, owner: nil) as? NSTableCellView ?? Self.makeCell(identifier, font: font)
             cell.textField?.attributedStringValue = label(for: node, isExpanded: outlineView.isItemExpanded(node))
             // Long strings are cut to one line; the full value shows on hover.
             if case .string(let raw) = node.value, raw.utf8.count > 40 {
@@ -145,10 +146,12 @@ struct JSONTreeView: NSViewRepresentable {
             if row >= 0 { outline.reloadData(forRowIndexes: [row], columnIndexes: [0]) }
         }
 
-        private static func makeCell(_ identifier: NSUserInterfaceItemIdentifier) -> NSTableCellView {
+        private static func makeCell(_ identifier: NSUserInterfaceItemIdentifier, font: NSFont) -> NSTableCellView {
             let cell = NSTableCellView()
             cell.identifier = identifier
             let field = NSTextField(labelWithString: "")
+            // The field sizes and places its text by its own font, so it must match the text's.
+            field.font = font
             field.lineBreakMode = .byTruncatingTail
             field.maximumNumberOfLines = 1
             field.cell?.usesSingleLineMode = true
@@ -208,12 +211,51 @@ struct JSONTreeView: NSViewRepresentable {
 
 /// Copies the selected value as JSON with ⌘C, and backs the context menu.
 final class CopyingOutlineView: NSOutlineView {
-    /// AppKit places the chevron for a 13 pt row, so it sinks below larger text. Center it in the row.
+    /// The rows' font. The chevrons are sized and placed from it, so they line up at any size.
+    var textFont: NSFont = .monospacedSystemFont(ofSize: 13, weight: .regular) {
+        didSet { textMetrics = Self.metrics(for: textFont) }
+    }
+    private lazy var textMetrics = Self.metrics(for: textFont)
+
+    /// AppKit's chevron has a fixed size and sits low in its button, so it drifts away from larger
+    /// or smaller text. Use a button that draws its own chevron, sized from the font.
+    override func makeView(withIdentifier identifier: NSUserInterfaceItemIdentifier, owner: Any?) -> NSView? {
+        let view = super.makeView(withIdentifier: identifier, owner: owner)
+        guard identifier == NSOutlineView.disclosureButtonIdentifier, let button = view as? NSButton else { return view }
+        if let chevron = button as? ChevronButton {
+            chevron.size = textFont.pointSize
+            return chevron
+        }
+        let chevron = ChevronButton(size: textFont.pointSize)
+        chevron.identifier = identifier
+        chevron.target = button.target
+        chevron.action = button.action
+        return chevron
+    }
+
+    /// Centers the chevron on the middle of the letters rather than on the row, whose text box
+    /// also holds room for descenders.
     override func frameOfOutlineCell(atRow row: Int) -> NSRect {
         var frame = super.frameOfOutlineCell(atRow: row)
         guard !frame.isEmpty else { return frame }
-        frame.origin.y = rect(ofRow: row).midY - frame.height / 2
+        let rowRect = rect(ofRow: row)
+        let fieldTop = rowRect.midY - textMetrics.height / 2
+        let middle = fieldTop + textMetrics.baseline - (textFont.capHeight + textFont.xHeight) / 4
+        frame.size.height = rowRect.height
+        frame.origin.y = middle - frame.height / 2
+        // Wide enough for the turned-down chevron, around the same center.
+        let width = max(frame.width, ChevronButton.extent(for: textFont.pointSize) + 2)
+        frame.origin.x = frame.midX - width / 2
+        frame.size.width = width
         return frame
+    }
+
+    /// Where a one-line label in this font puts its baseline, and how tall it is.
+    private static func metrics(for font: NSFont) -> (height: CGFloat, baseline: CGFloat) {
+        let field = NSTextField(labelWithString: "x")
+        field.font = font
+        field.sizeToFit()
+        return (field.intrinsicContentSize.height, field.firstBaselineOffsetFromTop)
     }
 
     @objc func copy(_ sender: Any?) {
@@ -249,5 +291,55 @@ final class CopyingOutlineView: NSOutlineView {
         }
         if item.action == #selector(copyClicked(_:)) { return clickedRow >= 0 }
         return super.validateUserInterfaceItem(item)
+    }
+}
+
+/// A disclosure button that draws its chevron in the middle of its bounds: pointing right when
+/// closed, down when open.
+final class ChevronButton: NSButton {
+    var size: CGFloat { didSet { needsDisplay = true } }
+
+    init(size: CGFloat) {
+        self.size = size
+        super.init(frame: .zero)
+        setButtonType(.toggle)
+        isBordered = false
+        title = ""
+        imagePosition = .noImage
+        focusRingType = .none
+        setAccessibilityRole(.disclosureTriangle)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+
+    override var state: NSControl.StateValue { didSet { needsDisplay = true } }
+
+    /// The chevron's longer side at this font size.
+    static func extent(for size: CGFloat) -> CGFloat { (size * 0.5).rounded() }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let long = Self.extent(for: size)
+        let short = long / 2
+        let center = NSPoint(x: bounds.midX, y: bounds.midY)
+        // Points are written with y growing downward; unflip them for an unflipped view.
+        func point(_ x: CGFloat, _ y: CGFloat) -> NSPoint {
+            NSPoint(x: center.x + x, y: isFlipped ? center.y + y : center.y - y)
+        }
+        let path = NSBezierPath()
+        if state == .on {
+            path.move(to: point(-short, -short / 2))
+            path.line(to: point(0, short / 2))
+            path.line(to: point(short, -short / 2))
+        } else {
+            path.move(to: point(-short / 2, -short))
+            path.line(to: point(short / 2, 0))
+            path.line(to: point(-short / 2, short))
+        }
+        path.lineWidth = max(1.5, size * 0.1)
+        path.lineCapStyle = .round
+        path.lineJoinStyle = .round
+        NSColor.secondaryLabelColor.setStroke()
+        path.stroke()
     }
 }

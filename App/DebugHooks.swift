@@ -34,7 +34,7 @@ enum DebugHooks {
             }
         }
         settings.tabsOnTop = environment["SLATE_DEMO_TABS"] == "top"
-        settings.fontSize = 14
+        settings.fontSize = Double(environment["SLATE_DEMO_FONT_SIZE"] ?? "") ?? 14
         return workspace
     }
 
