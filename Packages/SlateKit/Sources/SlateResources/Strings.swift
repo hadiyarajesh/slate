@@ -256,6 +256,7 @@ public enum Strings {
         public static var appearanceSystem: String { String(localized: "settings.appearanceSystem", defaultValue: "System", bundle: .module, comment: "Appearance choice: follow macOS") }
         public static var appearanceLight: String { String(localized: "settings.appearanceLight", defaultValue: "Light", bundle: .module, comment: "Appearance choice") }
         public static var appearanceDark: String { String(localized: "settings.appearanceDark", defaultValue: "Dark", bundle: .module, comment: "Appearance choice") }
+        public static var theme: String { String(localized: "settings.theme", defaultValue: "Theme", bundle: .module, comment: "Settings picker: colors, when the app is set to always light or always dark") }
         public static var lightTheme: String { String(localized: "settings.lightTheme", defaultValue: "Light theme", bundle: .module, comment: "Settings picker: colors used in light mode") }
         public static var darkTheme: String { String(localized: "settings.darkTheme", defaultValue: "Dark theme", bundle: .module, comment: "Settings picker: colors used in dark mode") }
         public static var themeGraphite: String { String(localized: "settings.themeGraphite", defaultValue: "Graphite", bundle: .module, comment: "Theme name: neutral grey, the macOS colors") }

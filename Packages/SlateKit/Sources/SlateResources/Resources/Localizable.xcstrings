@@ -1933,6 +1933,18 @@
         }
       }
     },
+    "settings.theme" : {
+      "comment" : "Settings picker: colors, when the app is set to always light or always dark",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Theme"
+          }
+        }
+      }
+    },
     "settings.themeGraphite" : {
       "comment" : "Theme name: neutral grey, the macOS colors",
       "extractionState" : "extracted_with_value",

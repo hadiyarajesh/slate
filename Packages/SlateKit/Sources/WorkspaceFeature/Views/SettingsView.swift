@@ -33,11 +33,19 @@ public struct SettingsView: View {
                     Text(Strings.Settings.appearanceDark).tag(AppearanceMode.dark)
                 }
                 .pickerStyle(.segmented)
-                Picker(Strings.Settings.lightTheme, selection: $settings.lightTheme) {
-                    ForEach(LightTheme.allCases) { Text($0.name).tag($0) }
+                // Following macOS needs a theme for each mode; otherwise only the one in use matters.
+                // The hidden mode keeps its choice.
+                if settings.appearance != .dark {
+                    Picker(settings.appearance == .system ? Strings.Settings.lightTheme : Strings.Settings.theme,
+                           selection: $settings.lightTheme) {
+                        ForEach(LightTheme.allCases) { Text($0.name).tag($0) }
+                    }
                 }
-                Picker(Strings.Settings.darkTheme, selection: $settings.darkTheme) {
-                    ForEach(DarkTheme.allCases) { Text($0.name).tag($0) }
+                if settings.appearance != .light {
+                    Picker(settings.appearance == .system ? Strings.Settings.darkTheme : Strings.Settings.theme,
+                           selection: $settings.darkTheme) {
+                        ForEach(DarkTheme.allCases) { Text($0.name).tag($0) }
+                    }
                 }
             }
             Section(Strings.Settings.editorSection) {
