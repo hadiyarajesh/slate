@@ -1,16 +1,17 @@
-<p align="center">
-  <img src="assets/icon.png" width="128" alt="Slate app icon">
-</p>
+<img src="assets/icon.png" width="76" align="left" alt="Slate app icon">
 
-<h1 align="center">Slate</h1>
+### Slate
+A modern, lightweight, and powerful text editor for macOS.
 
-<p align="center">A modern, lightweight, and powerful text editor for macOS.</p>
+<br clear="left">
+
+---
 
 Slate combines a clean, native macOS experience with powerful editing capabilities. Built for speed,
 simplicity, and productivity, it offers syntax highlighting, large file support, integrated
 previews, advanced text manipulation, and persistent editing sessions.
 
-https://github.com/user-attachments/assets/66ca1ca7-c7cf-4c98-bf20-9bc637c3e978
+https://github.com/user-attachments/assets/c401542d-24c9-43a2-b224-323ff292d244
 
 ![Slate in light mode, previewing JSON as a tree](assets/light.png)
 
