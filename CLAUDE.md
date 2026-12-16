@@ -11,6 +11,7 @@ xcodegen generate                                   # after adding or removing f
 swift test --package-path Packages/SlateKit         # unit tests (SlateCore, SessionStore)
 xcodebuild -project Slate.xcodeproj -scheme Slate -configuration Debug -derivedDataPath build build
 scripts/release.sh <version> [notes.txt]            # signed and notarized DMG in build/release/
+scripts/update-homebrew.sh <version>                # after publishing: points the Homebrew cask at it
 scripts/preview-update.sh [notes.txt]               # the update window with those notes, from a local feed
 ```
 

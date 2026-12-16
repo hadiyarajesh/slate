@@ -235,6 +235,10 @@ become the release notes shown in the update window. Supply notary credentials t
 gh release create v<version> build/release/Slate-<version>.dmg build/release/appcast.xml --title "Slate <version>" --notes-file <notes>
 ```
 
+Then run `scripts/update-homebrew.sh <version>`. It puts the new version and the published DMG's
+checksum into the cask in [hadiyarajesh/homebrew-tap](https://github.com/hadiyarajesh/homebrew-tap).
+The cask is marked `auto_updates`, so `brew upgrade` leaves existing copies to Sparkle.
+
 Existing copies find updates through `SUFeedURL`, which points at the latest release's
 `appcast.xml`, so every release must attach one. The appcast is signed with Sparkle's EdDSA key,
 which lives in the login keychain under the account `slate`; `SUPublicEDKey` in `project.yml` is its

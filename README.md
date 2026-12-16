@@ -47,6 +47,12 @@ https://github.com/user-attachments/assets/c401542d-24c9-43a2-b224-323ff292d244
 Download the latest DMG from [Releases](../../releases/latest), open it, and drag Slate into your
 Applications folder.
 
+Or install it with [Homebrew](https://brew.sh):
+
+```bash
+brew install --cask hadiyarajesh/tap/slate
+```
+
 **System requirements:** macOS 26 or later.
 
 ## Build from Source

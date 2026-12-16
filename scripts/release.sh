@@ -106,3 +106,5 @@ grep -q "sparkle:edSignature" "$OUT/appcast.xml" || { echo "The appcast is not s
 echo "Done: $DMG and $OUT/appcast.xml"
 echo "Publish both with:"
 echo "  gh release create v$VERSION $DMG $OUT/appcast.xml --title \"Slate $VERSION\" --notes-file <notes>"
+echo "Then update the Homebrew cask:"
+echo "  scripts/update-homebrew.sh $VERSION"
