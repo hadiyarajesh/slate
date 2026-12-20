@@ -74,6 +74,7 @@ final class LineNumberRulerView: NSRulerView {
         var reachedEnd = true
         var lastLine = -1
         var lastBaseline: CGFloat = origin.y + (textView.font?.ascender ?? font.ascender)
+        var lastLineHeight: CGFloat = 0
 
         layoutManager.enumerateTextLayoutFragments(from: startLocation, options: [.ensuresLayout, .ensuresExtraLineFragment]) { fragment in
             let frame = fragment.layoutFragmentFrame
@@ -84,15 +85,18 @@ final class LineNumberRulerView: NSRulerView {
             drawNumber(line, baseline: baseline(of: first, in: frame))
             drewAny = true
             lastLine = line
-            if let last = fragment.textLineFragments.last {
+            // Skips the empty extra line after a trailing newline: TextKit sometimes lays it out with
+            // default metrics, which would put the last number on top of the one above.
+            if let last = fragment.textLineFragments.last(where: { $0.characterRange.length > 0 }) {
                 lastBaseline = baseline(of: last, in: frame)
+                lastLineHeight = last.typographicBounds.height
             }
             return true
         }
 
-        // After a trailing newline TextKit adds an empty extra line inside the last fragment.
+        // After a trailing newline the empty last line sits one row below the last line of text.
         if drewAny, reachedEnd, lastLine >= 0, index.lineCount - 1 > lastLine, (textView.string as NSString).hasSuffix("\n") {
-            drawNumber(index.lineCount - 1, baseline: lastBaseline)
+            drawNumber(index.lineCount - 1, baseline: lastBaseline + lastLineHeight)
         } else if !drewAny {
             drawNumber(0, baseline: lastBaseline)
         }
